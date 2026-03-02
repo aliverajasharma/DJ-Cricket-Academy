@@ -1,0 +1,592 @@
+<!-- templates/academy/student_dashboard.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center p-4">
+                    <img src="{{ student.profile_pic.url }}" 
+                         class="rounded-circle mb-3" 
+                         alt="{{ user.get_full_name }}"
+                         style="width: 150px; height: 150px; object-fit: cover;">
+                    <h4 class="mb-1">{{ user.get_full_name }}</h4>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-cricket-ball me-1"></i>
+                        {{ student.batting_style }} Batsman
+                        {% if student.bowling_style %}
+                        / {{ student.bowling_style }} Bowler
+                        {% endif %}
+                    </p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'student_profile' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-user me-2"></i> View Profile
+                        </a>
+                        <a href="{% url 'edit_student_profile' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit me-2"></i> Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="mb-3">Quick Stats</h6>
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="stat-number text-primary">{{ upcoming_sessions.count }}</div>
+                            <div class="stat-label">Upcoming Sessions</div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="stat-number text-success">
+                                {% if recent_progress %}
+                                {{ recent_progress.0.overall_score }}%
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">Latest Score</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-number text-info">{{ recent_achievements.count }}</div>
+                            <div class="stat-label">Achievements</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-number text-warning">
+                                {% if student.age %}
+                                {{ student.age }}
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">Age</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Menu -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="mb-3">Navigation</h6>
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'student_dashboard' %}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                        <a href="{% url 'my_sessions' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt me-2"></i> My Sessions
+                        </a>
+                        <a href="{% url 'student_progress' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-line me-2"></i> Progress
+                        </a>
+                        <a href="{% url 'student_achievements' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-trophy me-2"></i> Achievements
+                        </a>
+                        <a href="{% url 'student_attendance' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-clipboard-check me-2"></i> Attendance
+                        </a>
+                        <a href="{% url 'student_payments' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-credit-card me-2"></i> Payments
+                        </a>
+                        <a href="{% url 'session_list' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus-circle me-2"></i> Book Session
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-file-alt me-2"></i> Reports
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cog me-2"></i> Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Welcome Banner -->
+            <div class="card border-0 shadow-sm mb-4 bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">Welcome back, {{ user.first_name }}!</h3>
+                            <p class="mb-0">Keep up the great work in your cricket journey. Check your upcoming sessions and progress below.</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="{% url 'session_list' %}" class="btn btn-light">
+                                <i class="fas fa-plus me-2"></i> Book New Session
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upcoming Sessions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt text-primary me-2"></i>
+                        Upcoming Sessions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Session</th>
+                                    <th>Date & Time</th>
+                                    <th>Coach</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for registration in upcoming_sessions %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ registration.session.name }}</strong><br>
+                                        <small class="text-muted">{{ registration.session.level }}</small>
+                                    </td>
+                                    <td>
+                                        {{ registration.session.date|date:"M d, Y" }}<br>
+                                        <small class="text-muted">{{ registration.session.start_time|time:"g:i A" }}</small>
+                                    </td>
+                                    <td>{{ registration.session.coach.user.get_full_name }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if registration.session.session_type == 'Batting' %}bg-danger
+                                            {% elif registration.session.session_type == 'Bowling' %}bg-success
+                                            {% elif registration.session.session_type == 'Fielding' %}bg-info
+                                            {% else %}bg-primary{% endif %}">
+                                            {{ registration.session.session_type }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if registration.payment_status %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Payment Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'session_detail' registration.session.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'my_sessions' %}" class="btn btn-outline-primary">
+                            View All Sessions <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5>No Upcoming Sessions</h5>
+                        <p class="text-muted">You haven't registered for any sessions yet.</p>
+                        <a href="{% url 'session_list' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i> Book Your First Session
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Progress & Achievements -->
+            <div class="row">
+                <!-- Recent Progress -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line text-primary me-2"></i>
+                                Recent Progress
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_progress %}
+                            <div class="progress-bars">
+                                {% for progress in recent_progress %}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>{{ progress.date_assessed|date:"M d, Y" }}</span>
+                                        <span class="fw-bold">{{ progress.overall_score }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 10px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ progress.overall_score }}%">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Coach: {{ progress.coach.user.get_full_name }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="text-center mt-3">
+                                <a href="{% url 'student_progress' %}" class="btn btn-sm btn-outline-primary">
+                                    View Detailed Progress <i class="fas fa-arrow-right ms-2"></i>
+                                </a>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                                <h5>No Progress Records</h5>
+                                <p class="text-muted">Your progress will be updated after assessments.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Achievements -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0">
+                                <i class="fas fa-trophy text-primary me-2"></i>
+                                Recent Achievements
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_achievements %}
+                            <div class="achievements-list">
+                                {% for achievement in recent_achievements %}
+                                <div class="achievement-item mb-3">
+                                    <div class="d-flex">
+                                        <div class="achievement-icon me-3">
+                                            <i class="fas fa-medal fa-2x 
+                                                {% if achievement.category == 'Tournament' %}text-warning
+                                                {% elif achievement.category == 'Skill' %}text-info
+                                                {% elif achievement.category == 'Academic' %}text-success
+                                                {% else %}text-primary{% endif %}">
+                                            </i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">{{ achievement.title }}</h6>
+                                            <p class="text-muted small mb-0">{{ achievement.description|truncatechars:100 }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ achievement.date_achieved|date:"M d, Y" }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="text-center mt-3">
+                                <a href="{% url 'student_achievements' %}" class="btn btn-sm btn-outline-primary">
+                                    View All Achievements <i class="fas fa-arrow-right ms-2"></i>
+                                </a>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                                <h5>No Achievements Yet</h5>
+                                <p class="text-muted">Your achievements will appear here.</p>
+                                <a href="{% url 'session_list' %}" class="btn btn-sm btn-outline-primary">
+                                    Start Training
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Performance Overview -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie text-primary me-2"></i>
+                        Performance Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <canvas id="performanceChart" height="250"></canvas>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="performance-stats">
+                                <h6 class="mb-3">Skill Ratings</h6>
+                                {% if recent_progress %}
+                                {% with latest=recent_progress.0 %}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Batting</span>
+                                        <span class="fw-bold">{{ latest.batting_score }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-danger" style="width: {{ latest.batting_score }}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Bowling</span>
+                                        <span class="fw-bold">{{ latest.bowling_score }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: {{ latest.bowling_score }}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Fielding</span>
+                                        <span class="fw-bold">{{ latest.fielding_score }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-info" style="width: {{ latest.fielding_score }}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Fitness</span>
+                                        <span class="fw-bold">{{ latest.fitness_score }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" style="width: {{ latest.fitness_score }}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Theory</span>
+                                        <span class="fw-bold">{{ latest.theory_score }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-primary" style="width: {{ latest.theory_score }}%"></div>
+                                    </div>
+                                </div>
+                                {% endwith %}
+                                {% else %}
+                                <div class="text-center py-3">
+                                    <p class="text-muted">No performance data available yet.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt text-primary me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{% url 'session_list' %}" class="quick-action-btn">
+                                <div class="icon-wrapper">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <span>Book Session</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{% url 'student_payments' %}" class="quick-action-btn">
+                                <div class="icon-wrapper">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <span>Make Payment</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{% url 'student_attendance' %}" class="quick-action-btn">
+                                <div class="icon-wrapper">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </div>
+                                <span>View Attendance</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{% url 'student_profile' %}" class="quick-action-btn">
+                                <div class="icon-wrapper">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <span>View Report</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .list-group-item.active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    .achievement-item {
+        padding: 10px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    
+    .achievement-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+    
+    .achievement-icon {
+        flex-shrink: 0;
+    }
+    
+    .quick-action-btn {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        color: #333;
+        padding: 15px;
+        border-radius: 10px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action-btn:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-3px);
+    }
+    
+    .quick-action-btn .icon-wrapper {
+        width: 50px;
+        height: 50px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action-btn:hover .icon-wrapper {
+        background: white;
+        color: var(--primary-color);
+        transform: scale(1.1);
+    }
+    
+    .progress-bar {
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Performance Chart
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Batting', 'Bowling', 'Fielding', 'Fitness', 'Theory', 'Overall'],
+                datasets: [
+                    {% if recent_progress %}
+                    {
+                        label: 'Current Scores',
+                        data: [
+                            {{ recent_progress.0.batting_score }},
+                            {{ recent_progress.0.bowling_score }},
+                            {{ recent_progress.0.fielding_score }},
+                            {{ recent_progress.0.fitness_score }},
+                            {{ recent_progress.0.theory_score }},
+                            {{ recent_progress.0.overall_score }}
+                        ],
+                        backgroundColor: 'rgba(26, 95, 180, 0.2)',
+                        borderColor: 'rgba(26, 95, 180, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(26, 95, 180, 1)'
+                    },
+                    {% if recent_progress|length > 1 %}
+                    {
+                        label: 'Previous Scores',
+                        data: [
+                            {{ recent_progress.1.batting_score }},
+                            {{ recent_progress.1.bowling_score }},
+                            {{ recent_progress.1.fielding_score }},
+                            {{ recent_progress.1.fitness_score }},
+                            {{ recent_progress.1.theory_score }},
+                            {{ recent_progress.1.overall_score }}
+                        ],
+                        backgroundColor: 'rgba(108, 117, 125, 0.2)',
+                        borderColor: 'rgba(108, 117, 125, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(108, 117, 125, 1)'
+                    }
+                    {% endif %}
+                    {% endif %}
+                ]
+            },
+            options: {
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            stepSize: 20
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // Update chart if no data
+        if (!{% if recent_progress %}true{% else %}false{% endif %}) {
+            $('#performanceChart').closest('.col-md-8').html(
+                '<div class="text-center py-5">' +
+                '<i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>' +
+                '<h5>No Performance Data</h5>' +
+                '<p class="text-muted">Chart will appear after assessments</p>' +
+                '</div>'
+            );
+        }
+    });
+</script>
+{% endblock %}

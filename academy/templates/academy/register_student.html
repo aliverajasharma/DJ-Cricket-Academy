@@ -1,0 +1,575 @@
+<!-- templates/academy/register_student.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Student Registration{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Progress Steps -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="steps">
+                        <div class="step active">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Account Info</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Personal Details</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Cricket Profile</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Review & Submit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Registration Form -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <h2 class="display-6 fw-bold mb-3">Student Registration</h2>
+                        <p class="text-muted">Join Elite Cricket Academy and start your cricket journey today!</p>
+                    </div>
+                    
+                    <form method="POST" enctype="multipart/form-data" id="studentRegistrationForm">
+                        {% csrf_token %}
+                        
+                        <!-- Section 1: Account Information -->
+                        <div class="form-section" id="section1">
+                            <h4 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-user-circle text-primary me-2"></i>Account Information
+                            </h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.username|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.email|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.password1|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.password2|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.first_name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.last_name|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="text-end">
+                                <button type="button" class="btn btn-primary next-section" data-next="2">
+                                    Next <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 2: Personal Details -->
+                        <div class="form-section d-none" id="section2">
+                            <h4 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-address-card text-primary me-2"></i>Personal Details
+                            </h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ student_form.date_of_birth|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ student_form.phone|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ student_form.parent|as_crispy_field }}
+                                    <small class="text-muted">If parent is already registered, select from list. Otherwise, parent can register separately.</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ student_form.emergency_contact|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ student_form.address|as_crispy_field }}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ student_form.school_college|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Profile Picture</label>
+                                    <div class="input-group">
+                                        {{ student_form.profile_pic }}
+                                    </div>
+                                    <small class="text-muted">Upload a clear passport-sized photo</small>
+                                    <div class="mt-2 image-preview-container">
+                                        <img id="profilePreview" class="img-thumbnail d-none" style="width: 150px; height: 150px; object-fit: cover;">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary prev-section" data-prev="1">
+                                    <i class="fas fa-arrow-left me-2"></i> Previous
+                                </button>
+                                <button type="button" class="btn btn-primary next-section" data-next="3">
+                                    Next <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 3: Cricket Profile -->
+                        <div class="form-section d-none" id="section3">
+                            <h4 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-cricket-ball text-primary me-2"></i>Cricket Profile
+                            </h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    {{ student_form.batting_style|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    {{ student_form.bowling_style|as_crispy_field }}
+                                    <small class="text-muted">Leave blank if you don't bowl</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Cricket Experience -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Cricket Experience</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Years of Experience</label>
+                                            <select class="form-select" name="experience_years">
+                                                <option value="">Select years</option>
+                                                <option value="0">Beginner (0-1 years)</option>
+                                                <option value="1">1-2 years</option>
+                                                <option value="2">2-3 years</option>
+                                                <option value="3">3-5 years</option>
+                                                <option value="5">5+ years</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Previous Coaching</label>
+                                            <select class="form-select" name="previous_coaching">
+                                                <option value="">Select option</option>
+                                                <option value="none">No formal coaching</option>
+                                                <option value="school">School coaching</option>
+                                                <option value="club">Club coaching</option>
+                                                <option value="academy">Other academy</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Achievements (if any)</label>
+                                        <textarea class="form-control" name="achievements" rows="3" placeholder="List any cricket achievements, tournaments played, awards won..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Preferred Training -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Preferred Training</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Focus Area</label>
+                                            <select class="form-select" name="focus_area" multiple>
+                                                <option value="batting">Batting</option>
+                                                <option value="bowling">Bowling</option>
+                                                <option value="fielding">Fielding</option>
+                                                <option value="fitness">Fitness</option>
+                                                <option value="wicketkeeping">Wicket Keeping</option>
+                                            </select>
+                                            <small class="text-muted">Hold Ctrl to select multiple</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Preferred Training Time</label>
+                                            <select class="form-select" name="preferred_time">
+                                                <option value="">Select time slot</option>
+                                                <option value="morning">Morning (6 AM - 9 AM)</option>
+                                                <option value="evening">Evening (4 PM - 7 PM)</option>
+                                                <option value="weekend">Weekend (8 AM - 12 PM)</option>
+                                                <option value="flexible">Flexible</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary prev-section" data-prev="2">
+                                    <i class="fas fa-arrow-left me-2"></i> Previous
+                                </button>
+                                <button type="button" class="btn btn-primary next-section" data-next="4">
+                                    Next <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 4: Review & Submit -->
+                        <div class="form-section d-none" id="section4">
+                            <h4 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-check-circle text-primary me-2"></i>Review & Submit
+                            </h4>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Review Your Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Account Information</h6>
+                                            <p id="reviewUsername"></p>
+                                            <p id="reviewEmail"></p>
+                                            <p id="reviewName"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Personal Details</h6>
+                                            <p id="reviewDOB"></p>
+                                            <p id="reviewPhone"></p>
+                                            <p id="reviewSchool"></p>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Cricket Profile</h6>
+                                            <p id="reviewBatting"></p>
+                                            <p id="reviewBowling"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Training Preferences</h6>
+                                            <p id="reviewFocus"></p>
+                                            <p id="reviewTime"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Terms & Conditions -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Terms & Conditions</h5>
+                                </div>
+                                <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                                    <h6>1. Enrollment Agreement</h6>
+                                    <p class="small">By registering, you agree to abide by the academy rules and regulations. Regular attendance and discipline are mandatory.</p>
+                                    
+                                    <h6>2. Fee Policy</h6>
+                                    <p class="small">Fees are payable monthly in advance. No refunds for missed sessions. 15-day notice required for withdrawal.</p>
+                                    
+                                    <h6>3. Code of Conduct</h6>
+                                    <p class="small">Students must maintain discipline, respect coaches and fellow students, and follow safety guidelines at all times.</p>
+                                    
+                                    <h6>4. Medical & Safety</h6>
+                                    <p class="small">Academy is not liable for injuries sustained during training. Medical insurance is recommended.</p>
+                                    
+                                    <h6>5. Parental Consent</h6>
+                                    <p class="small">For minors, parents/guardians must provide consent and emergency contact information.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I have read and agree to the Terms & Conditions and Privacy Policy
+                                    </label>
+                                </div>
+                                
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="medical" required>
+                                    <label class="form-check-label" for="medical">
+                                        I confirm that the student is medically fit to participate in cricket training
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary prev-section" data-prev="3">
+                                    <i class="fas fa-arrow-left me-2"></i> Previous
+                                </button>
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-user-plus me-2"></i> Complete Registration
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Already Registered -->
+            <div class="text-center mt-4">
+                <p class="mb-0">Already have an account? 
+                    <a href="{% url 'login' %}" class="text-decoration-none fw-bold">Sign In</a>
+                </p>
+            </div>
+            
+            <!-- Support Info -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body text-center">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-clock text-primary fa-2x mb-2"></i>
+                            <h6>Quick Registration</h6>
+                            <p class="small text-muted mb-0">Complete in 5 minutes</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-shield-alt text-primary fa-2x mb-2"></i>
+                            <h6>Secure Process</h6>
+                            <p class="small text-muted mb-0">Your data is protected</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-headset text-primary fa-2x mb-2"></i>
+                            <h6>Need Help?</h6>
+                            <p class="small text-muted mb-0">Call: +91 98765 43210</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .steps {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        position: relative;
+    }
+    
+    .steps::before {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e0e0e0;
+        z-index: 1;
+    }
+    
+    .step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        flex: 1;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        background: #e0e0e0;
+        color: #666;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-weight: bold;
+    }
+    
+    .step.active .step-number {
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .step-label {
+        font-size: 12px;
+        color: #666;
+    }
+    
+    .step.active .step-label {
+        color: var(--primary-color);
+        font-weight: bold;
+    }
+    
+    .form-section {
+        animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card {
+        border-radius: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Image preview
+        $('#id_profile_pic').change(function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#profilePreview').attr('src', e.target.result).removeClass('d-none');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Form navigation
+        $('.next-section').click(function() {
+            const currentSection = $(this).closest('.form-section');
+            const nextId = $(this).data('next');
+            const nextSection = $('#section' + nextId);
+            
+            // Validate current section
+            if (!validateSection(currentSection.attr('id'))) {
+                return;
+            }
+            
+            // Update steps
+            updateSteps(nextId);
+            
+            // Switch sections
+            currentSection.addClass('d-none');
+            nextSection.removeClass('d-none');
+            
+            // Update review section
+            if (nextId === '4') {
+                updateReview();
+            }
+        });
+        
+        $('.prev-section').click(function() {
+            const currentSection = $(this).closest('.form-section');
+            const prevId = $(this).data('prev');
+            const prevSection = $('#section' + prevId);
+            
+            // Update steps
+            updateSteps(prevId);
+            
+            // Switch sections
+            currentSection.addClass('d-none');
+            prevSection.removeClass('d-none');
+        });
+        
+        function validateSection(sectionId) {
+            let isValid = true;
+            const section = $('#' + sectionId);
+            
+            section.find('input[required], select[required], textarea[required]').each(function() {
+                if (!$(this).val()) {
+                    $(this).addClass('is-invalid');
+                    isValid = false;
+                } else {
+                    $(this).removeClass('is-invalid');
+                }
+            });
+            
+            // Special validation for passwords in section 1
+            if (sectionId === 'section1') {
+                const password1 = $('#id_password1').val();
+                const password2 = $('#id_password2').val();
+                
+                if (password1 !== password2) {
+                    $('#id_password2').addClass('is-invalid');
+                    $('#id_password2').siblings('.invalid-feedback').text('Passwords do not match');
+                    isValid = false;
+                }
+                
+                if (password1.length < 8) {
+                    $('#id_password1').addClass('is-invalid');
+                    $('#id_password1').siblings('.invalid-feedback').text('Password must be at least 8 characters');
+                    isValid = false;
+                }
+            }
+            
+            if (!isValid) {
+                toastr.error('Please fill all required fields correctly');
+            }
+            
+            return isValid;
+        }
+        
+        function updateSteps(activeStep) {
+            $('.step').removeClass('active');
+            for (let i = 1; i <= activeStep; i++) {
+                $('.step:nth-child(' + i + ')').addClass('active');
+            }
+        }
+        
+        function updateReview() {
+            // Account info
+            $('#reviewUsername').text('Username: ' + $('#id_username').val());
+            $('#reviewEmail').text('Email: ' + $('#id_email').val());
+            $('#reviewName').text('Name: ' + $('#id_first_name').val() + ' ' + $('#id_last_name').val());
+            
+            // Personal details
+            $('#reviewDOB').text('Date of Birth: ' + $('#id_date_of_birth').val());
+            $('#reviewPhone').text('Phone: ' + $('#id_phone').val());
+            $('#reviewSchool').text('School/College: ' + $('#id_school_college').val());
+            
+            // Cricket profile
+            $('#reviewBatting').text('Batting Style: ' + $('#id_batting_style').val());
+            $('#reviewBowling').text('Bowling Style: ' + ($('#id_bowling_style').val() || 'Not specified'));
+            
+            // Training preferences
+            const focusAreas = $('select[name="focus_area"]').val() || [];
+            $('#reviewFocus').text('Focus Areas: ' + (focusAreas.length ? focusAreas.join(', ') : 'Not specified'));
+            $('#reviewTime').text('Preferred Time: ' + ($('select[name="preferred_time"]').val() || 'Not specified'));
+        }
+        
+        // Form submission
+        $('#studentRegistrationForm').submit(function(e) {
+            if (!$('#terms').is(':checked') || !$('#medical').is(':checked')) {
+                e.preventDefault();
+                toastr.error('Please accept all terms and conditions');
+                return false;
+            }
+            
+            $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i> Processing...');
+            $('button[type="submit"]').prop('disabled', true);
+        });
+        
+        // Real-time validation
+        $('input, select, textarea').on('blur', function() {
+            if ($(this).prop('required') && !$(this).val()) {
+                $(this).addClass('is-invalid');
+            } else {
+                $(this).removeClass('is-invalid');
+            }
+        });
+    });
+</script>
+{% endblock %}

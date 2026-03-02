@@ -1,0 +1,434 @@
+<!-- templates/academy/edit_session.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Session{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-edit me-2"></i> Edit Training Session
+                        </h4>
+                        <a href="{% url 'manage_sessions' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left me-2"></i> Back to Sessions
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body p-5">
+                    <form method="POST" id="editSessionForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-info-circle text-primary me-2"></i> Basic Information
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    {{ form.name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.category|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.session_type|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form.level|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.description|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <!-- Schedule & Location -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-calendar-alt text-primary me-2"></i> Schedule & Location
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    {{ form.date|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.start_time|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.end_time|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    {{ form.location|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.max_students|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pricing -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-money-bill-wave text-primary me-2"></i> Pricing
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.price|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="mb-3">Pricing Summary</h6>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Session Fee:</span>
+                                                <span id="priceDisplay">₹{{ session.price }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Coach Fee (10%):</span>
+                                                <span id="coachFee">₹{{ session.price|multiply:0.1|floatformat:2 }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Facility Charge:</span>
+                                                <span>₹500</span>
+                                            </div>
+                                            <hr>
+                                            <div class="d-flex justify-content-between fw-bold">
+                                                <span>Total Revenue:</span>
+                                                <span id="totalRevenue">₹{{ session.price|add:500 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Session Status -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-toggle-on text-primary me-2"></i> Session Status
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Session Status</label>
+                                    <select class="form-select" name="status">
+                                        <option value="active" {% if session.is_active %}selected{% endif %}>Active</option>
+                                        <option value="inactive" {% if not session.is_active %}selected{% endif %}>Inactive</option>
+                                        <option value="cancelled">Cancelled</option>
+                                        <option value="completed">Completed</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Cancellation Reason (if applicable)</label>
+                                    <textarea class="form-control" name="cancellation_reason" rows="2"
+                                              placeholder="Reason for cancellation..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="notify_students" id="notify_students" checked>
+                                <label class="form-check-label" for="notify_students">
+                                    Notify registered students about changes
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Additional Information -->
+                        <div class="mb-4">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-clipboard-list text-primary me-2"></i> Additional Information
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Equipment Required</label>
+                                    <select class="form-select" multiple name="equipment">
+                                        <option value="bat" {% if "bat" in session.equipment %}selected{% endif %}>Cricket Bats</option>
+                                        <option value="ball" {% if "ball" in session.equipment %}selected{% endif %}>Cricket Balls</option>
+                                        <option value="pads" {% if "pads" in session.equipment %}selected{% endif %}>Pads & Guards</option>
+                                        <option value="nets" {% if "nets" in session.equipment %}selected{% endif %}>Practice Nets</option>
+                                        <option value="cones" {% if "cones" in session.equipment %}selected{% endif %}>Cones & Markers</option>
+                                        <option value="video" {% if "video" in session.equipment %}selected{% endif %}>Video Camera</option>
+                                        <option value="fitness" {% if "fitness" in session.equipment %}selected{% endif %}>Fitness Equipment</option>
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Weather Backup Plan</label>
+                                    <select class="form-select" name="weather_backup">
+                                        <option value="">Select backup plan</option>
+                                        <option value="indoor" {% if session.weather_backup == "indoor" %}selected{% endif %}>Move to indoor facility</option>
+                                        <option value="reschedule" {% if session.weather_backup == "reschedule" %}selected{% endif %}>Reschedule session</option>
+                                        <option value="cancel" {% if session.weather_backup == "cancel" %}selected{% endif %}>Cancel if raining</option>
+                                        <option value="theory" {% if session.weather_backup == "theory" %}selected{% endif %}>Theory session instead</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Special Instructions</label>
+                                <textarea class="form-control" name="special_instructions" rows="3"
+                                          placeholder="Any special instructions for students...">{{ session.special_instructions|default:'' }}</textarea>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="video_recording" 
+                                               id="video_recording" {% if session.video_recording %}checked{% endif %}>
+                                        <label class="form-check-label" for="video_recording">
+                                            Enable video recording
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="certificate" 
+                                               id="certificate" {% if session.certificate %}checked{% endif %}>
+                                        <label class="form-check-label" for="certificate">
+                                            Issue completion certificate
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Section -->
+                        <div class="mt-5 pt-4 border-top">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="confirm_changes" required>
+                                        <label class="form-check-label" for="confirm_changes">
+                                            I confirm all changes are accurate
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 text-md-end">
+                                    <button type="reset" class="btn btn-outline-secondary btn-lg me-2">
+                                        <i class="fas fa-redo me-2"></i> Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i> Update Session
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Registered Students -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users text-primary me-2"></i> Registered Students
+                        <span class="badge bg-primary ms-2">{{ session.registered_count }}</span>
+                    </h5>
+                    <a href="#" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download me-1"></i> Export List
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if session.sessionregistration_set.all %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Phone</th>
+                                    <th>Registered On</th>
+                                    <th>Payment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for registration in session.sessionregistration_set.all %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ registration.student.user.get_full_name }}</strong><br>
+                                        <small class="text-muted">{{ registration.student.batting_style }}</small>
+                                    </td>
+                                    <td>{{ registration.student.phone }}</td>
+                                    <td>{{ registration.registration_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if registration.payment_status %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-danger remove-student"
+                                                data-registration-id="{{ registration.id }}">
+                                            <i class="fas fa-user-minus"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <p class="text-muted">No students registered for this session yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Remove Student Modal -->
+<div class="modal fade" id="removeStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Remove Student</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to remove this student from the session?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    This action will notify the student and process a refund if applicable.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Reason for Removal</label>
+                    <textarea class="form-control" id="removalReason" rows="2" 
+                              placeholder="Reason for removing the student..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmRemove">Remove Student</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        let registrationToRemove = null;
+        
+        // Update pricing summary
+        function updatePricing() {
+            const price = parseFloat($('#id_price').val()) || {{ session.price }};
+            const coachFee = price * 0.1;
+            const facilityCharge = 500;
+            const totalRevenue = price + facilityCharge;
+            
+            $('#priceDisplay').text('₹' + price.toFixed(2));
+            $('#coachFee').text('₹' + coachFee.toFixed(2));
+            $('#totalRevenue').text('₹' + totalRevenue.toFixed(2));
+        }
+        
+        $('#id_price').on('input', updatePricing);
+        
+        // Form validation
+        $('#editSessionForm').submit(function(e) {
+            const date = new Date($('#id_date').val());
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (date < today) {
+                e.preventDefault();
+                alert('Session date cannot be in the past');
+                return false;
+            }
+            
+            const startTime = $('#id_start_time').val();
+            const endTime = $('#id_end_time').val();
+            
+            if (startTime >= endTime) {
+                e.preventDefault();
+                alert('End time must be after start time');
+                return false;
+            }
+            
+            if (!$('#confirm_changes').is(':checked')) {
+                e.preventDefault();
+                alert('Please confirm the changes');
+                return false;
+            }
+            
+            $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i> Updating...');
+            $('button[type="submit"]').prop('disabled', true);
+        });
+        
+        // Remove student
+        $('.remove-student').click(function() {
+            registrationToRemove = $(this).data('registration-id');
+            $('#removeStudentModal').modal('show');
+        });
+        
+        $('#confirmRemove').click(function() {
+            if (registrationToRemove) {
+                const reason = $('#removalReason').val();
+                
+                $.ajax({
+                    url: `/session/registration/${registrationToRemove}/remove/`,
+                    method: 'POST',
+                    data: {
+                        reason: reason,
+                        csrfmiddlewaretoken: '{{ csrf_token }}'
+                    },
+                    beforeSend: function() {
+                        $('#confirmRemove').html('<i class="fas fa-spinner fa-spin me-2"></i> Removing...');
+                        $('#confirmRemove').prop('disabled', true);
+                    },
+                    success: function(response) {
+                        location.reload();
+                    },
+                    error: function() {
+                        alert('Failed to remove student.');
+                        $('#removeStudentModal').modal('hide');
+                    }
+                });
+            }
+        });
+        
+        // Set minimum date
+        const today = new Date().toISOString().split('T')[0];
+        $('#id_date').attr('min', today);
+        
+        // Time validation
+        $('#id_end_time').change(function() {
+            const startTime = $('#id_start_time').val();
+            const endTime = $(this).val();
+            
+            if (startTime && endTime && startTime >= endTime) {
+                alert('End time must be after start time');
+                $(this).val('');
+            }
+        });
+        
+        // Initialize pricing
+        updatePricing();
+    });
+</script>
+{% endblock %}

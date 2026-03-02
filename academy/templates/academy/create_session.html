@@ -1,0 +1,413 @@
+<!-- templates/academy/create_session.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Session{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-plus-circle me-2"></i> Create New Training Session
+                        </h4>
+                        <a href="{% url 'manage_sessions' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left me-2"></i> Back to Sessions
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body p-5">
+                    <form method="POST" id="createSessionForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-info-circle text-primary me-2"></i> Basic Information
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    {{ form.name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.category|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.session_type|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form.level|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.description|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <!-- Schedule & Location -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-calendar-alt text-primary me-2"></i> Schedule & Location
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    {{ form.date|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.start_time|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.end_time|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    {{ form.location|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.max_students|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pricing -->
+                        <div class="mb-5">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-money-bill-wave text-primary me-2"></i> Pricing
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.price|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="mb-3">Pricing Summary</h6>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Session Fee:</span>
+                                                <span id="priceDisplay">₹0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Coach Fee (10%):</span>
+                                                <span id="coachFee">₹0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Facility Charge:</span>
+                                                <span>₹500</span>
+                                            </div>
+                                            <hr>
+                                            <div class="d-flex justify-content-between fw-bold">
+                                                <span>Total Revenue:</span>
+                                                <span id="totalRevenue">₹0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Session Details -->
+                        <div class="mb-4">
+                            <h5 class="mb-4 border-bottom pb-2">
+                                <i class="fas fa-clipboard-list text-primary me-2"></i> Session Details
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Focus Areas</label>
+                                    <select class="form-select" multiple name="focus_areas">
+                                        <option value="technique">Technique Development</option>
+                                        <option value="fitness">Fitness & Conditioning</option>
+                                        <option value="strategy">Game Strategy</option>
+                                        <option value="mental">Mental Toughness</option>
+                                        <option value="teamwork">Team Building</option>
+                                        <option value="video">Video Analysis</option>
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Equipment Required</label>
+                                    <select class="form-select" multiple name="equipment">
+                                        <option value="bat">Cricket Bats</option>
+                                        <option value="ball">Cricket Balls</option>
+                                        <option value="pads">Pads & Guards</option>
+                                        <option value="nets">Practice Nets</option>
+                                        <option value="cones">Cones & Markers</option>
+                                        <option value="video">Video Camera</option>
+                                        <option value="fitness">Fitness Equipment</option>
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Session Objectives</label>
+                                <textarea class="form-control" name="objectives" rows="3" 
+                                          placeholder="What will students learn in this session?"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Prerequisites</label>
+                                <textarea class="form-control" name="prerequisites" rows="2"
+                                          placeholder="Any prerequisites for this session?"></textarea>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="video_recording" id="video_recording">
+                                <label class="form-check-label" for="video_recording">
+                                    Enable video recording for analysis
+                                </label>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="certificate" id="certificate">
+                                <label class="form-check-label" for="certificate">
+                                    Issue completion certificate
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Section -->
+                        <div class="mt-5 pt-4 border-top">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="terms" required>
+                                        <label class="form-check-label" for="terms">
+                                            I confirm that all information is accurate
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="availability" required>
+                                        <label class="form-check-label" for="availability">
+                                            I am available to conduct this session
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 text-md-end">
+                                    <button type="reset" class="btn btn-outline-secondary btn-lg me-2">
+                                        <i class="fas fa-redo me-2"></i> Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i> Create Session
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Session Preview -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-eye me-2"></i> Session Preview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 id="previewName">Session Name</h5>
+                            <p id="previewDescription">Session description will appear here</p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        <span id="previewDate">Date</span>
+                                    </small>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        <span id="previewTime">Time</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>Quick Stats</h6>
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <div class="stat-number text-primary">0</div>
+                                            <div class="stat-label">Slots</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="stat-number text-success" id="previewPrice">₹0</div>
+                                            <div class="stat-label">Price</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="stat-number text-info" id="previewType">Type</div>
+                                            <div class="stat-label">Session</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        border-radius: 15px;
+    }
+    
+    .stat-number {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Update preview in real-time
+        function updatePreview() {
+            // Basic info
+            $('#previewName').text($('#id_name').val() || 'Session Name');
+            $('#previewDescription').text($('#id_description').val() || 'Session description will appear here');
+            
+            // Date and time
+            const date = $('#id_date').val();
+            const startTime = $('#id_start_time').val();
+            const endTime = $('#id_end_time').val();
+            
+            if (date) {
+                $('#previewDate').text(new Date(date).toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                }));
+            }
+            
+            if (startTime && endTime) {
+                $('#previewTime').text(`${startTime} - ${endTime}`);
+            }
+            
+            // Price
+            const price = $('#id_price').val();
+            if (price) {
+                $('#previewPrice').text('₹' + price);
+            }
+            
+            // Type
+            const sessionType = $('#id_session_type').val();
+            if (sessionType) {
+                $('#previewType').text(sessionType);
+            }
+            
+            // Slots
+            const slots = $('#id_max_students').val();
+            if (slots) {
+                $('.stat-number:first').text(slots);
+            }
+        }
+        
+        // Update pricing summary
+        function updatePricing() {
+            const price = parseFloat($('#id_price').val()) || 0;
+            const coachFee = price * 0.1;
+            const facilityCharge = 500;
+            const totalRevenue = price + facilityCharge;
+            
+            $('#priceDisplay').text('₹' + price.toFixed(2));
+            $('#coachFee').text('₹' + coachFee.toFixed(2));
+            $('#totalRevenue').text('₹' + totalRevenue.toFixed(2));
+        }
+        
+        // Bind events
+        $('input, select, textarea').on('input change', function() {
+            updatePreview();
+            
+            if ($(this).attr('id') === 'id_price') {
+                updatePricing();
+            }
+        });
+        
+        // Form validation
+        $('#createSessionForm').submit(function(e) {
+            const date = new Date($('#id_date').val());
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (date < today) {
+                e.preventDefault();
+                toastr.error('Session date cannot be in the past');
+                return false;
+            }
+            
+            const startTime = $('#id_start_time').val();
+            const endTime = $('#id_end_time').val();
+            
+            if (startTime >= endTime) {
+                e.preventDefault();
+                toastr.error('End time must be after start time');
+                return false;
+            }
+            
+            if (!$('#terms').is(':checked') || !$('#availability').is(':checked')) {
+                e.preventDefault();
+                toastr.error('Please confirm all terms');
+                return false;
+            }
+            
+            $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i> Creating...');
+            $('button[type="submit"]').prop('disabled', true);
+        });
+        
+        // Initialize preview
+        updatePreview();
+        updatePricing();
+        
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        $('#id_date').attr('min', today);
+        
+        // Time validation
+        $('#id_end_time').change(function() {
+            const startTime = $('#id_start_time').val();
+            const endTime = $(this).val();
+            
+            if (startTime && endTime && startTime >= endTime) {
+                toastr.error('End time must be after start time');
+                $(this).val('');
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,318 @@
+<!-- templates/academy/session_list.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Training Sessions{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{% static 'images/sessions-hero.jpg' %}');">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold text-white mb-3">Training Sessions</h1>
+                <p class="lead text-white mb-4">Choose from our wide range of specialized cricket training sessions</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <select class="form-select" id="type-filter">
+                    <option value="">All Session Types</option>
+                    {% for type in session_types %}
+                    <option value="{{ type.0 }}" {% if request.GET.type == type.0 %}selected{% endif %}>
+                        {{ type.1 }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="level-filter">
+                    <option value="">All Levels</option>
+                    {% for level in levels %}
+                    <option value="{{ level.0 }}" {% if request.GET.level == level.0 %}selected{% endif %}>
+                        {{ level.1 }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" id="date-filter" value="{{ request.GET.date }}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" id="apply-filters">
+                    <i class="fas fa-filter me-2"></i> Apply Filters
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sessions Grid -->
+<section class="py-5">
+    <div class="container">
+        {% if sessions %}
+        <div class="row">
+            {% for session in sessions %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card session-card h-100">
+                    {% if session.image %}
+                    <img src="{{ session.image.url }}" class="card-img-top" alt="{{ session.name }}">
+                    {% else %}
+                    <div class="card-img-top session-image-placeholder">
+                        <i class="fas fa-cricket-ball"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge 
+                                {% if session.session_type == 'Batting' %}bg-danger
+                                {% elif session.session_type == 'Bowling' %}bg-success
+                                {% elif session.session_type == 'Fielding' %}bg-info
+                                {% else %}bg-primary{% endif %}">
+                                {{ session.session_type }}
+                            </span>
+                            <span class="badge bg-secondary">{{ session.level }}</span>
+                        </div>
+                        
+                        <h5 class="card-title">{{ session.name }}</h5>
+                        <p class="card-text text-muted">{{ session.description|truncatechars:100 }}</p>
+                        
+                        <div class="session-meta mb-3">
+                            <p class="mb-1">
+                                <i class="fas fa-calendar me-2"></i>
+                                {{ session.date|date:"F d, Y" }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-clock me-2"></i>
+                                {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-user-tie me-2"></i>
+                                Coach {{ session.coach.user.get_full_name }}
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-map-marker-alt me-2"></i>
+                                {{ session.location }}
+                            </p>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="text-primary fw-bold">₹{{ session.price }}</span>
+                                <small class="text-muted">/session</small>
+                            </div>
+                            <div>
+                                <span class="badge {% if session.available_slots > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ session.available_slots }} slots left
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'session_detail' session.id %}" class="btn btn-primary">
+                                <i class="fas fa-eye me-2"></i> View Details
+                            </a>
+                            {% if session.available_slots > 0 %}
+                            <a href="{% url 'register_for_session' session.id %}" class="btn btn-outline-success">
+                                <i class="fas fa-calendar-plus me-2"></i> Register Now
+                            </a>
+                            {% else %}
+                            <button class="btn btn-outline-secondary" disabled>
+                                <i class="fas fa-times me-2"></i> Session Full
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <h4>No Sessions Found</h4>
+            <p class="text-muted">Try adjusting your filters or check back later for new sessions.</p>
+            <a href="{% url 'session_list' %}" class="btn btn-primary">
+                <i class="fas fa-redo me-2"></i> Clear Filters
+            </a>
+        </div>
+        {% endif %}
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        {{ num }}
+                    </a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Session Categories -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Session Categories</h2>
+            <p class="text-muted lead">Specialized training for every aspect of cricket</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="category-card text-center">
+                    <div class="category-icon bg-danger">
+                        <i class="fas fa-baseball-ball"></i>
+                    </div>
+                    <h4 class="mt-3">Batting</h4>
+                    <p class="text-muted">Master batting techniques, shot selection, and game strategy</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4">
+                <div class="category-card text-center">
+                    <div class="category-icon bg-success">
+                        <i class="fas fa-baseball-ball"></i>
+                    </div>
+                    <h4 class="mt-3">Bowling</h4>
+                    <p class="text-muted">Develop bowling skills, variations, and line & length</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4">
+                <div class="category-card text-center">
+                    <div class="category-icon bg-info">
+                        <i class="fas fa-running"></i>
+                    </div>
+                    <h4 class="mt-3">Fielding</h4>
+                    <p class="text-muted">Improve fielding techniques, catching, and throwing accuracy</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4">
+                <div class="category-card text-center">
+                    <div class="category-icon bg-warning">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h4 class="mt-3">Fitness</h4>
+                    <p class="text-muted">Cricket-specific fitness, strength, and endurance training</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        padding: 100px 0 60px;
+    }
+    
+    .session-card {
+        transition: transform 0.3s ease;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .session-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .session-image-placeholder {
+        height: 200px;
+        background: linear-gradient(135deg, var(--primary-color), #2c82c9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+    
+    .category-card {
+        padding: 30px 20px;
+        background: white;
+        border-radius: 10px;
+        transition: transform 0.3s ease;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .category-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        color: white;
+        font-size: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Filter functionality
+        $('#apply-filters').click(function() {
+            const type = $('#type-filter').val();
+            const level = $('#level-filter').val();
+            const date = $('#date-filter').val();
+            
+            let url = '{% url "session_list" %}?';
+            const params = [];
+            
+            if (type) params.push(`type=${type}`);
+            if (level) params.push(`level=${level}`);
+            if (date) params.push(`date=${date}`);
+            
+            window.location.href = url + params.join('&');
+        });
+        
+        // Reset filters on Enter key in date field
+        $('#date-filter').keypress(function(e) {
+            if (e.which === 13) {
+                $('#apply-filters').click();
+            }
+        });
+    });
+</script>
+{% endblock %}

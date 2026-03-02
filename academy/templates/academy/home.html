@@ -1,0 +1,851 @@
+<!-- templates/academy/about.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .about-hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('{% static "images/8.jpeg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        padding: 150px 0 100px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, var(--primary-color), transparent 70%);
+        opacity: 0.3;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        position: relative;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    .hero-subtitle {
+        font-size: 1.5rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+    
+    /* Mission Section */
+    .mission-card {
+        background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        padding: 3rem;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .mission-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+    }
+    
+    .mission-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+    
+    .mission-icon::after {
+        content: '';
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        opacity: 0.1;
+    }
+    
+    .mission-icon i {
+        font-size: 2.5rem;
+        color: white;
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Timeline */
+    .timeline {
+        position: relative;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .timeline::after {
+        content: '';
+        position: absolute;
+        width: 6px;
+        background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        margin-left: -3px;
+        border-radius: 3px;
+    }
+    
+    .timeline-item {
+        padding: 10px 40px;
+        position: relative;
+        width: 50%;
+        box-sizing: border-box;
+        margin-bottom: 60px;
+    }
+    
+    .timeline-item:nth-child(odd) {
+        left: 0;
+    }
+    
+    .timeline-item:nth-child(even) {
+        left: 50%;
+    }
+    
+    .timeline-content {
+        padding: 30px;
+        background: white;
+        position: relative;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        border: 1px solid #eaeaea;
+        transition: transform 0.3s ease;
+    }
+    
+    .timeline-content:hover {
+        transform: translateX(5px);
+    }
+    
+    .timeline-item:nth-child(odd) .timeline-content:hover {
+        transform: translateX(-5px);
+    }
+    
+    .timeline-content::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        right: -10px;
+        background-color: white;
+        top: 50%;
+        transform: translateY(-50%) rotate(45deg);
+        border-right: 1px solid #eaeaea;
+        border-top: 1px solid #eaeaea;
+    }
+    
+    .timeline-item:nth-child(even) .timeline-content::after {
+        left: -10px;
+        border-left: 1px solid #eaeaea;
+        border-bottom: 1px solid #eaeaea;
+        border-right: none;
+        border-top: none;
+    }
+    
+    .timeline-date {
+        position: absolute;
+        width: 200px;
+        text-align: center;
+        padding: 10px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: 10px;
+        font-weight: 600;
+        top: 20px;
+        z-index: 1;
+    }
+    
+    .timeline-item:nth-child(odd) .timeline-date {
+        right: -250px;
+    }
+    
+    .timeline-item:nth-child(even) .timeline-date {
+        left: -250px;
+    }
+    
+    /* Stats Cards */
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid #eaeaea;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+        line-height: 1;
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: var(--primary-color);
+        opacity: 0.8;
+    }
+    
+    /* Team Cards */
+    .team-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        position: relative;
+        height: 100%;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-15px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .team-image {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .team-card:hover .team-image {
+        transform: scale(1.05);
+    }
+    
+    .team-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 50%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        padding: 2rem;
+    }
+    
+    .team-card:hover .team-overlay {
+        opacity: 1;
+    }
+    
+    .team-content {
+        padding: 2rem;
+        position: relative;
+    }
+    
+    .team-social {
+        position: absolute;
+        top: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .team-card:hover .team-social {
+        opacity: 1;
+    }
+    
+    .social-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .social-icon:hover {
+        background: var(--secondary-color);
+        transform: translateY(-3px);
+    }
+    
+    /* Facilities Gallery */
+    .facility-card {
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+        height: 300px;
+        cursor: pointer;
+    }
+    
+    .facility-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .facility-card:hover .facility-image {
+        transform: scale(1.1);
+    }
+    
+    .facility-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        color: white;
+        padding: 2rem;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .facility-card:hover .facility-overlay {
+        transform: translateY(0);
+    }
+    
+    /* Awards Section */
+    .award-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid #eaeaea;
+        height: 100%;
+    }
+    
+    .award-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: var(--primary-color);
+    }
+    
+    .award-icon {
+        font-size: 3rem;
+        color: gold;
+        margin-bottom: 1rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .about-hero {
+            padding: 100px 0 60px;
+            background-attachment: scroll;
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .timeline::after {
+            left: 31px;
+        }
+        
+        .timeline-item {
+            width: 100%;
+            padding-left: 70px;
+            padding-right: 25px;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 0;
+        }
+        
+        .timeline-content::after {
+            left: -10px;
+            border-left: 1px solid #eaeaea;
+            border-bottom: 1px solid #eaeaea;
+            border-right: none;
+            border-top: none;
+        }
+        
+        .timeline-date {
+            position: relative;
+            left: 0 !important;
+            right: 0 !important;
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="about-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title">Our Journey in Cricket Excellence</h1>
+                <p class="hero-subtitle">Established with a vision to nurture cricket talent and build champions since 2005</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'register_student' %}" class="btn btn-light btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i> Join Academy
+                    </a>
+                    <a href="#contact" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-phone me-2"></i> Contact Us
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- Mission & Vision -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="mission-card">
+                    <div class="mission-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3 class="mb-3">Our Mission</h3>
+                    <p class="text-muted">To provide world-class cricket coaching while instilling discipline, sportsmanship, and love for the game in every student.</p>
+                    <ul class="list-unstyled mt-3">
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Excellence in training</li>
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Character building</li>
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Holistic development</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mission-card">
+                    <div class="mission-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3 class="mb-3">Our Vision</h3>
+                    <p class="text-muted">To become the premier cricket academy producing international-level cricketers and ambassadors of the sport.</p>
+                    <ul class="list-unstyled mt-3">
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> International standards</li>
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Professional pathways</li>
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Global recognition</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mission-card">
+                    <div class="mission-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="mb-3">Our Values</h3>
+                    <p class="text-muted">Integrity, excellence, teamwork, and respect form the foundation of our training philosophy.</p>
+                    <ul class="list-unstyled mt-3">
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Integrity first</li>
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Team spirit</li>
+                        <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Continuous improvement</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- History Timeline -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Our Journey</h2>
+            <p class="text-muted lead">Milestones in our pursuit of cricket excellence</p>
+        </div>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4 class="mb-3">Academy Foundation</h4>
+                    <p class="text-muted">Started with a single coach and 20 students, focusing on grassroots development.</p>
+                </div>
+                <div class="timeline-date">2005</div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4 class="mb-3">First State Championship</h4>
+                    <p class="text-muted">Our Under-14 team won the state championship, marking our first major achievement.</p>
+                </div>
+                <div class="timeline-date">2010</div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4 class="mb-3">Modern Facility Inauguration</h4>
+                    <p class="text-muted">Inaugurated our state-of-the-art cricket ground with modern training facilities.</p>
+                </div>
+                <div class="timeline-date">2015</div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4 class="mb-3">First National Level Player</h4>
+                    <p class="text-muted">Rahul Sharma became the first academy student to represent the national Under-19 team.</p>
+                </div>
+                <div class="timeline-date">2018</div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4 class="mb-3">International Recognition</h4>
+                    <p class="text-muted">Awarded 'Best Cricket Academy' by the International Cricket Council for grassroots development.</p>
+                </div>
+                <div class="timeline-date">2022</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-number">100+</div>
+                    <h5>Students Trained</h5>
+                    <p class="text-muted mb-0">Successful cricketers developed</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number">50+</div>
+                    <h5>Tournaments Won</h5>
+                    <p class="text-muted mb-0">Local to national level</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="stat-number">5</div>
+                    <h5>Expert Coaches</h5>
+                    <p class="text-muted mb-0">Professional experience</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-number">18</div>
+                    <h5>Years Experience</h5>
+                    <p class="text-muted mb-0">In cricket coaching</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Team -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Leadership Team</h2>
+            <p class="text-muted lead">Meet the experts guiding our academy</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="team-card">
+                    <img src="{% static 'images/7.jpeg' %}" class="team-image" alt="Director">
+                    <div class="team-overlay">
+                        <div>
+                            <h5 class="text-white mb-1">Dhananjay(DJ)</h5>
+                            <p class="text-light mb-0">Director & Head Coach</p>
+                        </div>
+                    </div>
+                    <div class="team-content">
+                        <h5 class="mb-2">Dhananjay(DJ)</h5>
+                        <p class="text-muted small mb-3">Former International Cricketer with 15+ years coaching experience</p>
+                        <div class="team-social">
+                            <a href="#" class="social-icon">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="social-icon">
+                                <i class="fab fa-whatsapp"></i>                            </a>
+                            <a href="#" class="social-icon">
+                                <i class="fa-brands fa-snapchat"></i>                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="team-card">
+                    <img src="{% static 'images/8.jpeg' %}" class="team-image" alt="Head Coach">
+                    <div class="team-overlay">
+                        <div>
+                            <h5 class="text-white mb-1">Vishal</h5>
+                            <p class="text-light mb-0">Batting Coach</p>
+                        </div>
+                    </div>
+                    <div class="team-content">
+                        <h5 class="mb-2">Vishal</h5>
+                        <p class="text-muted small mb-3">Former First Class Player, Specialist in Batting Techniques</p>
+                        <div class="team-social">
+                            <a href="#" class="social-icon">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="social-icon">
+                                <i class="fab fa-whatsapp"></i>                            </a>
+                            <a href="#" class="social-icon">
+                                <i class="fa-brands fa-snapchat"></i>                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="team-card">
+                    <img src="{% static 'images/7.jpeg' %}" class="team-image" alt="Bowling Coach">
+                    <div class="team-overlay">
+                        <div>
+                            <h5 class="text-white mb-1">Dhananjay</h5>
+                            <p class="text-light mb-0">Bowling Coach</p>
+                        </div>
+                    </div>
+                    <div class="team-content">
+                        <h5 class="mb-2">Dhananjay(DJ)</h5>
+                        <p class="text-muted small mb-3">Former Fast Bowler, Expert in Pace & Swing Bowling</p>
+                        <div class="team-social">
+                            <a href="#" class="social-icon">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="social-icon">
+                                <i class="fab fa-whatsapp"></i>                            </a>
+                            <a href="#" class="social-icon">
+                                <i class="fa-brands fa-snapchat"></i>                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Facilities -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">World-Class Facilities</h2>
+            <p class="text-muted lead">Modern infrastructure for comprehensive training</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="facility-card">
+                    <video src="{% static 'videos/4.mp4' %}" class="facility-image" alt="Practice Nets" autoplay muted loop></video>
+                    <div class="facility-overlay">
+                        <h4 class="text-white">Main Cricket Ground</h4>
+                        <p class="text-light">International standard turf wicket with floodlights</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="facility-card">
+                    <video src="{% static 'videos/video2.mp4' %}" class="facility-image" alt="Practice Nets" autoplay muted loop></video>
+                    <div class="facility-overlay">
+                        <h4 class="text-white">Practice Nets</h4>
+                        <p class="text-light">15 bowling machines with different pitch conditions</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="facility-card">
+                    <video src="{% static 'videos/5.mp4' %}" class="facility-image" alt="Fitness Center" autoplay muted loop></video>
+                    <div class="facility-overlay">
+                        <h4 class="text-white">Wicket keeper</h4>
+                        <p class="text-light">Specialized coaching area for wicket keeping skills</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Awards & Recognition -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Awards & Recognition</h2>
+            <p class="lead opacity-75">Our commitment to excellence has been recognized globally</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="award-card">
+                    <div class="award-icon">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <h5 class="mb-2">Best Cricket Academy 2023</h5>
+                    <p class="text-muted mb-0">Sports Authority of India</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="award-card">
+                    <div class="award-icon">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <h5 class="mb-2">Excellence in Coaching</h5>
+                    <p class="text-muted mb-0">BCCI Recognition 2022</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="award-card">
+                    <div class="award-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h5 class="mb-2">5-Star Facility Rating</h5>
+                    <p class="text-muted mb-0">International Cricket Council</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="award-card">
+                    <div class="award-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h5 class="mb-2">Community Impact Award</h5>
+                    <p class="text-muted mb-0">Ministry of Sports 2021</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-6 fw-bold mb-3">Join the DJ Family</h2>
+                <p class="lead mb-0">Be part of an academy that has produced champions. Start your cricket journey with us today!</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'register_student' %}" class="btn btn-primary btn-lg px-4 py-3 me-2">
+                    <i class="fas fa-user-plus me-2"></i> Enroll Now
+                </a>
+                <a href="{% url 'contact' %}" class="btn btn-outline-primary btn-lg px-4 py-3">
+                    <i class="fas fa-calendar me-2"></i> Schedule Visit
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Animate numbers on scroll
+        function animateNumbers() {
+            $('.stat-number').each(function() {
+                var $this = $(this);
+                var target = parseInt($this.text().replace('+', ''));
+                if (!$this.data('animated') && isElementInViewport($this)) {
+                    $this.data('animated', true);
+                    animateNumber($this, 0, target, 2000);
+                }
+            });
+        }
+        
+        function animateNumber(element, start, end, duration) {
+            var range = end - start;
+            var current = start;
+            var increment = end > start ? 1 : -1;
+            var stepTime = Math.abs(Math.floor(duration / range));
+            var timer = setInterval(function() {
+                current += increment;
+                element.text(current + (end > 200 ? '+' : ''));
+                if (current == end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+        
+        function isElementInViewport(el) {
+            var rect = el[0].getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+        
+        // Initialize animations
+        animateNumbers();
+        $(window).scroll(animateNumbers);
+        
+        // Smooth scroll for anchor links
+        $('a[href^="#"]').on('click', function(e) {
+            e.preventDefault();
+            var target = this.hash;
+            var $target = $(target);
+            $('html, body').stop().animate({
+                'scrollTop': $target.offset().top - 80
+            }, 900, 'swing');
+        });
+    });
+</script>
+{% endblock %}

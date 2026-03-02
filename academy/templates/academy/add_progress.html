@@ -1,0 +1,120 @@
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Add Progress - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Add Progress for {{ student.full_name }}</h3>
+                    <p class="text-muted mb-0">Record student's skill development</p>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Assessment Date *</label>
+                                {{ form.date_assessed }}
+                                {% if form.date_assessed.errors %}
+                                <div class="text-danger">{{ form.date_assessed.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Session Type</label>
+                                {{ form.session_type }}
+                                {% if form.session_type.errors %}
+                                <div class="text-danger">{{ form.session_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Batting Score (1-10)</label>
+                            {{ form.batting_score }}
+                            <div class="form-range-info">
+                                <small class="text-muted">1 = Beginner, 5 = Intermediate, 10 = Advanced</small>
+                            </div>
+                            {% if form.batting_score.errors %}
+                            <div class="text-danger">{{ form.batting_score.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Bowling Score (1-10)</label>
+                            {{ form.bowling_score }}
+                            <div class="form-range-info">
+                                <small class="text-muted">1 = Beginner, 5 = Intermediate, 10 = Advanced</small>
+                            </div>
+                            {% if form.bowling_score.errors %}
+                            <div class="text-danger">{{ form.bowling_score.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Fielding Score (1-10)</label>
+                            {{ form.fielding_score }}
+                            <div class="form-range-info">
+                                <small class="text-muted">1 = Beginner, 5 = Intermediate, 10 = Advanced</small>
+                            </div>
+                            {% if form.fielding_score.errors %}
+                            <div class="text-danger">{{ form.fielding_score.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Physical Fitness Score (1-10)</label>
+                            {{ form.fitness_score }}
+                            {% if form.fitness_score.errors %}
+                            <div class="text-danger">{{ form.fitness_score.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Cricket IQ (1-10)</label>
+                            {{ form.cricket_iq_score }}
+                            {% if form.cricket_iq_score.errors %}
+                            <div class="text-danger">{{ form.cricket_iq_score.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Coach's Remarks *</label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}
+                            <div class="text-danger">{{ form.remarks.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Students
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Progress
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add datepicker for date field
+    $(document).ready(function() {
+        $('#id_date_assessed').datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true,
+            todayHighlight: true
+        });
+    });
+</script>
+{% endblock %}

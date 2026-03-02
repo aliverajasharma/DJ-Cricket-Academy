@@ -1,0 +1,205 @@
+<!-- templates/academy/register_coach.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Coach Registration{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <h2 class="display-6 fw-bold mb-3">Coach Registration</h2>
+                        <p class="text-muted">Join our team of expert cricket coaches</p>
+                    </div>
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.username|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.email|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.password1|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.password2|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.first_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.last_name|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ coach_form.phone|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ coach_form.experience|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ coach_form.specialization|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Profile Picture</label>
+                                {{ coach_form.profile_pic }}
+                                <small class="text-muted">Upload a professional photo</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ coach_form.qualifications|as_crispy_field }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ coach_form.address|as_crispy_field }}
+                        </div>
+                        
+                        <!-- Coaching Specializations -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Coaching Specializations</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Primary Specialization</label>
+                                        <select class="form-select" name="primary_specialization">
+                                            <option value="">Select</option>
+                                            <option value="batting">Batting</option>
+                                            <option value="bowling">Bowling</option>
+                                            <option value="fielding">Fielding</option>
+                                            <option value="wicketkeeping">Wicket Keeping</option>
+                                            <option value="fitness">Fitness & Conditioning</option>
+                                            <option value="strategy">Game Strategy</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Secondary Specializations</label>
+                                        <select class="form-select" multiple name="secondary_specializations">
+                                            <option value="batting">Batting</option>
+                                            <option value="bowling">Bowling</option>
+                                            <option value="fielding">Fielding</option>
+                                            <option value="wicketkeeping">Wicket Keeping</option>
+                                            <option value="fitness">Fitness</option>
+                                            <option value="strategy">Strategy</option>
+                                            <option value="video">Video Analysis</option>
+                                            <option value="mental">Mental Conditioning</option>
+                                        </select>
+                                        <small class="text-muted">Hold Ctrl to select multiple</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Coaching Style</label>
+                                    <textarea class="form-control" name="coaching_style" rows="3" 
+                                              placeholder="Describe your coaching philosophy and style..."></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Previous Coaching Experience</label>
+                                    <textarea class="form-control" name="previous_experience" rows="3"
+                                              placeholder="List your previous coaching positions and achievements..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Availability -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Availability</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Preferred Working Hours</label>
+                                        <select class="form-select" name="preferred_hours">
+                                            <option value="">Select</option>
+                                            <option value="morning">Morning (6 AM - 12 PM)</option>
+                                            <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+                                            <option value="evening">Evening (4 PM - 8 PM)</option>
+                                            <option value="full_day">Full Day</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Days Available</label>
+                                        <select class="form-select" multiple name="available_days">
+                                            <option value="monday">Monday</option>
+                                            <option value="tuesday">Tuesday</option>
+                                            <option value="wednesday">Wednesday</option>
+                                            <option value="thursday">Thursday</option>
+                                            <option value="friday">Friday</option>
+                                            <option value="saturday">Saturday</option>
+                                            <option value="sunday">Sunday</option>
+                                        </select>
+                                        <small class="text-muted">Hold Ctrl to select multiple</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Expected Monthly Salary</label>
+                                    <input type="number" class="form-control" name="expected_salary" 
+                                           placeholder="Enter expected monthly salary">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the Terms & Conditions and Coaching Agreement
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="background_check" required>
+                                <label class="form-check-label" for="background_check">
+                                    I consent to a background check
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="certification" required>
+                                <label class="form-check-label" for="certification">
+                                    I certify that all information provided is accurate
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-chalkboard-teacher me-2"></i> Submit Application
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Your application will be reviewed by our admin team. You'll receive an email once approved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,276 @@
+<!-- templates/academy/student_profile.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <img src="{{ student.profile_pic.url }}" 
+                         class="rounded-circle mb-3" 
+                         alt="{{ user.get_full_name }}"
+                         style="width: 200px; height: 200px; object-fit: cover;">
+                    
+                    <h3>{{ user.get_full_name }}</h3>
+                    <p class="text-muted">Student ID: STU{{ student.id|stringformat:"05d" }}</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'edit_student_profile' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i> Edit Profile
+                        </a>
+                        <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-2"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Info -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Quick Info</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Age:</span>
+                            <span class="fw-bold">{{ student.age }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Batting Style:</span>
+                            <span class="fw-bold">{{ student.batting_style }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Bowling Style:</span>
+                            <span class="fw-bold">{{ student.bowling_style|default:"N/A" }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Member Since:</span>
+                            <span class="fw-bold">{{ student.join_date|date:"M d, Y" }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Status:</span>
+                            <span class="badge {% if student.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ student.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <!-- Personal Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle text-primary me-2"></i> Personal Information
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Full Name:</strong> {{ user.get_full_name }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            <p><strong>Phone:</strong> {{ student.phone }}</p>
+                            <p><strong>Date of Birth:</strong> {{ student.date_of_birth|date:"F d, Y" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Emergency Contact:</strong> {{ student.emergency_contact }}</p>
+                            <p><strong>School/College:</strong> {{ student.school_college }}</p>
+                            <p><strong>Address:</strong> {{ student.address|linebreaks }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cricket Profile -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-cricket-ball text-primary me-2"></i> Cricket Profile
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Batting</h5>
+                            <p><strong>Style:</strong> {{ student.batting_style }}</p>
+                            <p><strong>Preferred Position:</strong> 
+                                {% if student.batting_style == 'Right Handed' %}Top Order
+                                {% else %}Middle Order{% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Bowling</h5>
+                            <p><strong>Style:</strong> {{ student.bowling_style|default:"Not specified" }}</p>
+                            {% if student.bowling_style %}
+                            <p><strong>Type:</strong> 
+                                {% if 'fast' in student.bowling_style.lower %}Fast Bowler
+                                {% elif 'spin' in student.bowling_style.lower %}Spin Bowler
+                                {% else %}Medium Pace{% endif %}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if student.parent %}
+                    <div class="mt-4">
+                        <h5>Parent Information</h5>
+                        <p><strong>Parent Name:</strong> {{ student.parent.user.get_full_name }}</p>
+                        <p><strong>Relationship:</strong> {{ student.parent.relationship }}</p>
+                        <p><strong>Parent Phone:</strong> {{ student.parent.phone }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Performance Summary -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chart-line text-primary me-2"></i> Performance Summary
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if student.studentprogress_set.all %}
+                    <div class="row">
+                        <div class="col-md-8">
+                            <canvas id="progressChart" height="200"></canvas>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="list-group list-group-flush">
+                                {% for progress in student.studentprogress_set.all|slice:":3" %}
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between">
+                                        <span>{{ progress.date_assessed|date:"M d" }}</span>
+                                        <span class="fw-bold">{{ progress.overall_score }}%</span>
+                                    </div>
+                                    <small class="text-muted">Coach: {{ progress.coach.user.first_name }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <h5>No Performance Data</h5>
+                        <p class="text-muted">Your progress will appear here after assessments</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Achievements -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-trophy text-primary me-2"></i> Recent Achievements
+                    </h4>
+                    <a href="{% url 'student_achievements' %}" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if student.achievement_set.all %}
+                    <div class="row">
+                        {% for achievement in student.achievement_set.all|slice:":3" %}
+                        <div class="col-md-4 mb-3">
+                            <div class="achievement-card">
+                                <div class="achievement-icon text-center mb-2">
+                                    <i class="fas fa-medal fa-2x 
+                                        {% if achievement.category == 'Tournament' %}text-warning
+                                        {% elif achievement.category == 'Skill' %}text-info
+                                        {% else %}text-success{% endif %}">
+                                    </i>
+                                </div>
+                                <h6 class="text-center">{{ achievement.title }}</h6>
+                                <p class="text-muted small text-center mb-0">
+                                    {{ achievement.date_achieved|date:"M d, Y" }}
+                                </p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <p class="text-muted">No achievements yet. Keep training!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .achievement-card {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        text-align: center;
+        height: 100%;
+    }
+    
+    .achievement-icon {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        {% if student.studentprogress_set.all %}
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        const progressData = [
+            {% for progress in student.studentprogress_set.all|slice:":5" %}
+            {{ progress.overall_score }},
+            {% endfor %}
+        ];
+        
+        const labels = [
+            {% for progress in student.studentprogress_set.all|slice:":5" %}
+            '{{ progress.date_assessed|date:"M d" }}',
+            {% endfor %}
+        ];
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Progress Score',
+                    data: progressData,
+                    borderColor: 'rgba(26, 95, 180, 1)',
+                    backgroundColor: 'rgba(26, 95, 180, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+        {% endif %}
+    });
+</script>
+{% endblock %}

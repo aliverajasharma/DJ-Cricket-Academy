@@ -1,0 +1,257 @@
+<!-- templates/academy/edit_coach_profile.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Coach Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i> Edit Coach Profile
+                    </h4>
+                </div>
+                
+                <div class="card-body p-5">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-4 text-center">
+                                <img id="profilePreview" 
+                                     src="{{ coach.profile_pic.url }}" 
+                                     class="rounded-circle mb-3" 
+                                     style="width: 150px; height: 150px; object-fit: cover;">
+                                <div class="mb-3">
+                                    <label class="btn btn-outline-primary btn-sm">
+                                        Change Photo
+                                        {{ coach_form.profile_pic }}
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        {{ user_form.first_name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        {{ user_form.last_name|as_crispy_field }}
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        {{ user_form.email|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        {{ coach_form.phone|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ coach_form.experience|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ coach_form.specialization|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ coach_form.qualifications|as_crispy_field }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ coach_form.address|as_crispy_field }}
+                        </div>
+                        
+                        <!-- Coaching Details -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Coaching Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Coaching Certification</label>
+                                        <input type="text" class="form-control" name="certification"
+                                               value="{{ coach.certification|default:'' }}"
+                                               placeholder="e.g., BCCI Level 2, NCA Certified">
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Playing Career</label>
+                                        <input type="text" class="form-control" name="playing_career"
+                                               value="{{ coach.playing_career|default:'' }}"
+                                               placeholder="e.g., First-class cricketer, District level">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Coaching Philosophy</label>
+                                    <textarea class="form-control" name="coaching_philosophy" rows="3"
+                                              placeholder="Describe your coaching philosophy...">{{ coach.coaching_philosophy|default:'' }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Achievements as Coach</label>
+                                    <textarea class="form-control" name="coaching_achievements" rows="3"
+                                              placeholder="List your achievements as a coach...">{{ coach.coaching_achievements|default:'' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Availability -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Availability & Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Maximum Students per Session</label>
+                                        <input type="number" class="form-control" name="max_students"
+                                               value="{{ coach.max_students|default:'20' }}" min="5" max="50">
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Hourly Rate (₹)</label>
+                                        <input type="number" class="form-control" name="hourly_rate"
+                                               value="{{ coach.hourly_rate|default:'1000' }}" min="500" step="100">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Preferred Session Duration</label>
+                                        <select class="form-select" name="preferred_duration">
+                                            <option value="60" {% if coach.preferred_duration == 60 %}selected{% endif %}>1 hour</option>
+                                            <option value="90" {% if coach.preferred_duration == 90 %}selected{% endif %}>1.5 hours</option>
+                                            <option value="120" {% if coach.preferred_duration == 120 %}selected{% endif %}>2 hours</option>
+                                            <option value="180" {% if coach.preferred_duration == 180 %}selected{% endif %}>3 hours</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Profile Visibility</label>
+                                        <select class="form-select" name="profile_visibility">
+                                            <option value="public" {% if coach.profile_visibility == 'public' %}selected{% endif %}>Public</option>
+                                            <option value="private" {% if coach.profile_visibility == 'private' %}selected{% endif %}>Private</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="accepts_new_students" 
+                                               id="accepts_new_students" {% if coach.accepts_new_students %}checked{% endif %}>
+                                        <label class="form-check-label" for="accepts_new_students">
+                                            Accepting new students
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="available_for_private_coaching" 
+                                               id="available_for_private_coaching" {% if coach.available_for_private_coaching %}checked{% endif %}>
+                                        <label class="form-check-label" for="available_for_private_coaching">
+                                            Available for private coaching
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Social Media Links -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Social Media Links</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fab fa-linkedin text-primary me-2"></i> LinkedIn
+                                        </label>
+                                        <input type="url" class="form-control" name="linkedin_url"
+                                               value="{{ coach.linkedin_url|default:'' }}"
+                                               placeholder="https://linkedin.com/in/username">
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fab fa-twitter text-info me-2"></i> Twitter
+                                        </label>
+                                        <input type="url" class="form-control" name="twitter_url"
+                                               value="{{ coach.twitter_url|default:'' }}"
+                                               placeholder="https://twitter.com/username">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fab fa-instagram text-danger me-2"></i> Instagram
+                                        </label>
+                                        <input type="url" class="form-control" name="instagram_url"
+                                               value="{{ coach.instagram_url|default:'' }}"
+                                               placeholder="https://instagram.com/username">
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-globe text-success me-2"></i> Website/Blog
+                                        </label>
+                                        <input type="url" class="form-control" name="website_url"
+                                               value="{{ coach.website_url|default:'' }}"
+                                               placeholder="https://yourwebsite.com">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'coach_profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Profile picture preview
+        $('#id_profile_pic').change(function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#profilePreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Form validation
+        $('form').submit(function() {
+            $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i> Saving...');
+            $('button[type="submit"]').prop('disabled', true);
+        });
+    });
+</script>
+{% endblock %}

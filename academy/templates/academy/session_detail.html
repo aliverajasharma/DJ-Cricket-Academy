@@ -1,0 +1,482 @@
+<!-- templates/academy/session_detail.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}{{ session.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Session Details -->
+        <div class="col-lg-8">
+            <!-- Session Header -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h1 class="h2 fw-bold mb-2">{{ session.name }}</h1>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge 
+                                    {% if session.session_type == 'Batting' %}bg-danger
+                                    {% elif session.session_type == 'Bowling' %}bg-success
+                                    {% elif session.session_type == 'Fielding' %}bg-info
+                                    {% else %}bg-primary{% endif %} fs-6">
+                                    {{ session.session_type }}
+                                </span>
+                                <span class="badge bg-secondary fs-6">{{ session.level }}</span>
+                                <span class="badge bg-warning fs-6">{{ session.category.name }}</span>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h3 class="text-primary mb-0">₹{{ session.price }}</h3>
+                            <small class="text-muted">per session</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <i class="fas fa-calendar text-primary me-2"></i>
+                                <strong>Date:</strong> {{ session.date|date:"F d, Y" }}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-clock text-primary me-2"></i>
+                                <strong>Time:</strong> {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                <strong>Location:</strong> {{ session.location }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <i class="fas fa-user-tie text-primary me-2"></i>
+                                <strong>Coach:</strong> {{ session.coach.user.get_full_name }}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-users text-primary me-2"></i>
+                                <strong>Capacity:</strong> {{ session.max_students }} students
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-check-circle text-primary me-2"></i>
+                                <strong>Available Slots:</strong> 
+                                <span class="{% if available_slots > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ available_slots }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Session Description -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-alt text-primary me-2"></i> Session Description
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">{{ session.description }}</p>
+                    
+                    <h5 class="mt-4">What You'll Learn</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Advanced techniques and strategies
+                        </li>
+                        <li class="list-group-item px-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Personalized feedback and guidance
+                        </li>
+                        <li class="list-group-item px-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Video analysis of your performance
+                        </li>
+                        <li class="list-group-item px-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Match simulation and game scenarios
+                        </li>
+                        <li class="list-group-item px-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Physical conditioning and fitness tips
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Coach Profile -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chalkboard-teacher text-primary me-2"></i> About the Coach
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <img src="{{ session.coach.profile_pic.url }}" 
+                                 class="img-fluid rounded-circle mb-3" 
+                                 alt="{{ session.coach.user.get_full_name }}"
+                                 style="width: 150px; height: 150px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-9">
+                            <h4>{{ session.coach.user.get_full_name }}</h4>
+                            <p class="text-primary fw-bold mb-3">{{ session.coach.specialization }}</p>
+                            <p>{{ session.coach.qualifications|truncatewords:50 }}</p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="mb-1">
+                                        <i class="fas fa-award me-2"></i>
+                                        {{ session.coach.experience }}+ years experience
+                                    </p>
+                                </div>
+                                <div class="col-6">
+                                    <p class="mb-1">
+                                        <i class="fas fa-star me-2"></i>
+                                        4.8/5 average rating
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reviews -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-comments text-primary me-2"></i> Reviews
+                    </h4>
+                    <span class="badge bg-primary">4.5/5 • 24 reviews</span>
+                </div>
+                <div class="card-body">
+                    <!-- Review Summary -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 text-center">
+                            <div class="display-4 fw-bold text-primary">4.5</div>
+                            <div class="text-warning mb-2">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <small class="text-muted">24 reviews</small>
+                        </div>
+                        <div class="col-md-9">
+                            {% for i in "54321"|make_list %}
+                            <div class="row align-items-center mb-2">
+                                <div class="col-1">
+                                    <small>{{ i }}★</small>
+                                </div>
+                                <div class="col-8">
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar" style="width: {% widthratio i 5 100 %}%"></div>
+                                    </div>
+                                </div>
+                                <div class="col-3 text-end">
+                                    <small class="text-muted">{% widthratio i 5 24 %} reviews</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Reviews -->
+                    <div class="review-list">
+                        <div class="review-item mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6 class="mb-0">Rahul Sharma</h6>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-2">"Coach was amazing! My batting improved significantly after just one session."</p>
+                            <small class="text-muted">2 days ago</small>
+                        </div>
+                        
+                        <div class="review-item">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6 class="mb-0">Priya Patel</h6>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-2">"Great session! Very professional coaching with individual attention."</p>
+                            <small class="text-muted">1 week ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar - Registration -->
+        <div class="col-lg-4">
+            <!-- Registration Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2"></i> Register Now
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if user.is_authenticated %}
+                        {% if is_registered %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            You are already registered for this session!
+                        </div>
+                        <a href="{% url 'my_sessions' %}" class="btn btn-success w-100">
+                            <i class="fas fa-calendar-check me-2"></i> View My Sessions
+                        </a>
+                        {% elif available_slots > 0 %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            {{ available_slots }} slots available
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5 class="mb-3">Session Summary</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Session Fee:</span>
+                                <span class="fw-bold">₹{{ session.price }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Equipment Fee:</span>
+                                <span>₹500</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between fw-bold">
+                                <span>Total:</span>
+                                <span>₹{{ session.price|add:500 }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms_accept">
+                                <label class="form-check-label" for="terms_accept">
+                                    I agree to the terms and conditions
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="medical_clearance">
+                                <label class="form-check-label" for="medical_clearance">
+                                    I am medically fit to participate
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <a href="{% url 'register_for_session' session.id %}" 
+                           class="btn btn-primary w-100 btn-lg" 
+                           id="registerBtn">
+                            <i class="fas fa-user-plus me-2"></i> Register Now
+                        </a>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            This session is fully booked
+                        </div>
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="fas fa-times me-2"></i> Session Full
+                        </button>
+                        <div class="mt-3">
+                            <a href="{% url 'session_list' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-calendar-alt me-2"></i> Find Other Sessions
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Please login to register for this session
+                    </div>
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </a>
+                    <a href="{% url 'register_student' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Session Details Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle text-primary me-2"></i> Session Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
+                            <strong>Duration:</strong> 
+                            {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong>Level:</strong> {{ session.level }}
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong>Age Group:</strong> All ages
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong>Equipment:</strong> Provided
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong>Certificate:</strong> Issued upon completion
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Share Session -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-share-alt text-primary me-2"></i> Share This Session
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="#" class="btn btn-outline-primary btn-sm">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-info btn-sm">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-success btn-sm">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        border-radius: 15px;
+    }
+    
+    .badge {
+        font-size: 0.9em;
+        padding: 0.5em 1em;
+    }
+    
+    .review-item {
+        padding: 15px;
+        border-radius: 10px;
+        background: #f8f9fa;
+    }
+    
+    .progress {
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Registration button validation
+        $('#registerBtn').click(function(e) {
+            if (!$('#terms_accept').is(':checked') || !$('#medical_clearance').is(':checked')) {
+                e.preventDefault();
+                toastr.error('Please accept all terms and conditions');
+                return false;
+            }
+            
+            if (!confirm('Are you sure you want to register for this session?')) {
+                return false;
+            }
+            
+            $(this).html('<i class="fas fa-spinner fa-spin me-2"></i> Registering...');
+            $(this).prop('disabled', true);
+        });
+        
+        // Countdown timer
+        function updateCountdown() {
+            const sessionDate = new Date('{{ session.date|date:"Y-m-d" }}T{{ session.start_time|time:"H:i:s" }}');
+            const now = new Date();
+            const diff = sessionDate - now;
+            
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                $('#countdown').html(`
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="display-6 fw-bold">${days}</div>
+                            <small>Days</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="display-6 fw-bold">${hours}</div>
+                            <small>Hours</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="display-6 fw-bold">${minutes}</div>
+                            <small>Minutes</small>
+                        </div>
+                    </div>
+                `);
+            } else {
+                $('#countdown').html('<div class="alert alert-info">Session has started</div>');
+            }
+        }
+        
+        // Update countdown every minute
+        updateCountdown();
+        setInterval(updateCountdown, 60000);
+        
+        // Share functionality
+        $('.btn-outline-success').click(function(e) {
+            e.preventDefault();
+            const text = 'Check out this cricket training session: {{ session.name }} - {{ request.build_absolute_uri }}';
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        });
+        
+        $('.btn-outline-primary').click(function(e) {
+            e.preventDefault();
+            const url = '{{ request.build_absolute_uri }}';
+            const text = '{{ session.name }}';
+            const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`;
+            window.open(fbUrl, '_blank', 'width=600,height=400');
+        });
+        
+        $('.btn-outline-info').click(function(e) {
+            e.preventDefault();
+            const url = '{{ request.build_absolute_uri }}';
+            const text = 'Check out this cricket training session: {{ session.name }}';
+            const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+            window.open(twitterUrl, '_blank', 'width=600,height=400');
+        });
+        
+        $('.btn-outline-danger').click(function(e) {
+            e.preventDefault();
+            const subject = 'Cricket Training Session: {{ session.name }}';
+            const body = `Hi,\n\nI found this cricket training session that might interest you:\n\n{{ session.name }}\n\nDate: {{ session.date|date:"F d, Y" }}\nTime: {{ session.start_time|time:"g:i A" }}\nLocation: {{ session.location }}\n\nView details: {{ request.build_absolute_uri }}\n\nBest regards,`;
+            window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        });
+    });
+</script>
+{% endblock %}

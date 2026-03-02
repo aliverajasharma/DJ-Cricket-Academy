@@ -1,0 +1,370 @@
+<!-- templates/academy/gallery.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Gallery{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{% static 'images/gallery-hero.jpg' %}');">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold text-white mb-3">Our Gallery</h1>
+                <p class="lead text-white mb-4">Capturing moments of excellence, dedication, and achievement</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Filters -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="gallery-filters text-center">
+                    <button class="btn btn-outline-primary me-2 mb-2 active" data-filter="all">
+                        <i class="fas fa-th me-1"></i> All Photos
+                    </button>
+                    {% for category in categories %}
+                    <button class="btn btn-outline-primary me-2 mb-2" data-filter="{{ category.0 }}">
+                        <i class="fas 
+                            {% if category.0 == 'Training' %}fa-dumbbell
+                            {% elif category.0 == 'Matches' %}fa-baseball-ball
+                            {% elif category.0 == 'Events' %}fa-calendar-alt
+                            {% elif category.0 == 'Achievements' %}fa-trophy
+                            {% else %}fa-building{% endif %} me-1">
+                        </i>
+                        {{ category.1 }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Grid -->
+<section class="py-5">
+    <div class="container">
+        {% if images %}
+        <div class="row g-4" id="gallery-grid">
+            {% for image in images %}
+            <div class="col-lg-3 col-md-4 col-sm-6 gallery-item" 
+                 data-category="{{ image.category }}"
+                 data-date="{{ image.uploaded_at|date:'Y-m-d' }}">
+                <div class="gallery-card">
+                    <img src="{{ image.image.url }}" 
+                         class="img-fluid" 
+                         alt="{{ image.title }}"
+                         data-bs-toggle="modal" 
+                         data-bs-target="#imageModal{{ image.id }}">
+                    
+                    <div class="gallery-overlay">
+                        <div class="gallery-info">
+                            <h5>{{ image.title }}</h5>
+                            <p class="small mb-0">{{ image.category }}</p>
+                            <p class="small text-muted">{{ image.uploaded_at|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Image Modal -->
+                <div class="modal fade" id="imageModal{{ image.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ image.title }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="{{ image.image.url }}" class="img-fluid" alt="{{ image.title }}">
+                                <div class="mt-3 text-start">
+                                    <p><strong>Category:</strong> {{ image.category }}</p>
+                                    <p><strong>Date:</strong> {{ image.uploaded_at|date:"F d, Y" }}</p>
+                                    {% if image.description %}
+                                    <p><strong>Description:</strong> {{ image.description }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <a href="{{ image.image.url }}" 
+                                   class="btn btn-primary" 
+                                   download="{{ image.title|slugify }}">
+                                    <i class="fas fa-download me-2"></i> Download
+                                </a>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Load More Button -->
+        <div class="text-center mt-5">
+            <button class="btn btn-primary" id="load-more">
+                <i class="fas fa-plus me-2"></i> Load More
+            </button>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-images fa-3x text-muted mb-3"></i>
+            <h4>No Images in Gallery</h4>
+            <p class="text-muted">Gallery images will be added soon.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Featured Videos -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Featured Videos</h2>
+            <p class="text-muted lead">Watch our training sessions and matches in action</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="video-card">
+                    <div class="video-thumbnail">
+                        <img src="{% static 'images/video1-thumb.jpg' %}" class="img-fluid" alt="Training Session">
+                        <div class="play-button">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="video-info p-3">
+                        <h5>Batting Masterclass</h5>
+                        <p class="text-muted small">Coach Sharma demonstrates advanced batting techniques</p>
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i> 15:42 min
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="video-card">
+                    <div class="video-thumbnail">
+                        <img src="{% static 'images/video2-thumb.jpg' %}" class="img-fluid" alt="Match Highlights">
+                        <div class="play-button">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="video-info p-3">
+                        <h5>Inter-Academy Match</h5>
+                        <p class="text-muted small">Highlights from our recent tournament victory</p>
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i> 8:25 min
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="video-card">
+                    <div class="video-thumbnail">
+                        <img src="{% static 'images/video3-thumb.jpg' %}" class="img-fluid" alt="Fitness Training">
+                        <div class="play-button">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="video-info p-3">
+                        <h5>Fitness & Conditioning</h5>
+                        <p class="text-muted small">Cricket-specific fitness drills and exercises</p>
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i> 12:18 min
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        padding: 100px 0 60px;
+    }
+    
+    .gallery-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px;
+        height: 250px;
+    }
+    
+    .gallery-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .gallery-card:hover img {
+        transform: scale(1.05);
+    }
+    
+    .gallery-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.8));
+        color: white;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .gallery-card:hover .gallery-overlay {
+        opacity: 1;
+    }
+    
+    .gallery-info h5 {
+        font-size: 1rem;
+        margin-bottom: 5px;
+    }
+    
+    .video-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .video-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .video-thumbnail {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .video-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .play-button {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .play-button:hover {
+        background: white;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    
+    .play-button i {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+        margin-left: 5px;
+    }
+    
+    .btn-outline-primary.active {
+        background-color: var(--primary-color);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Gallery filtering
+        $('.gallery-filters button').click(function() {
+            const filter = $(this).data('filter');
+            
+            // Update active button
+            $('.gallery-filters button').removeClass('active');
+            $(this).addClass('active');
+            
+            // Show/hide items
+            if (filter === 'all') {
+                $('.gallery-item').show();
+            } else {
+                $('.gallery-item').hide();
+                $(`.gallery-item[data-category="${filter}"]`).show();
+            }
+        });
+        
+        // Load more functionality
+        let currentItems = 12;
+        const totalItems = {{ images.count }};
+        
+        $('#load-more').click(function() {
+            const items = $('.gallery-item:hidden');
+            items.slice(0, 4).show();
+            
+            if ($('.gallery-item:hidden').length === 0) {
+                $('#load-more').hide();
+            }
+        });
+        
+        // Initialize with 12 items shown
+        $('.gallery-item:gt(11)').hide();
+        if (totalItems <= 12) {
+            $('#load-more').hide();
+        }
+        
+        // Video play functionality
+        $('.play-button').click(function() {
+            const videoCard = $(this).closest('.video-card');
+            const title = videoCard.find('h5').text();
+            
+            // In a real application, you would load the actual video
+            // For now, show a modal
+            $('#videoModal').modal('show');
+            $('#videoModalLabel').text(title);
+        });
+        
+        // Lightbox functionality
+        $('.gallery-card img').click(function() {
+            const modalId = $(this).data('bs-target');
+            $(modalId).modal('show');
+        });
+    });
+</script>
+
+<!-- Video Modal -->
+<div class="modal fade" id="videoModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="videoModalLabel">Video</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="ratio ratio-16x9">
+                    <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                            title="YouTube video" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

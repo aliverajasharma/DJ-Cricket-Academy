@@ -1,0 +1,340 @@
+<!-- templates/academy/my_sessions.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}My Sessions{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">My Training Sessions</h2>
+            <p class="text-muted">Manage and view all your registered sessions</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'session_list' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i> Book New Session
+            </a>
+        </div>
+    </div>
+    
+    <!-- Session Tabs -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <ul class="nav nav-tabs nav-fill" id="sessionTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming">
+                        <i class="fas fa-calendar-check me-2"></i> Upcoming
+                        <span class="badge bg-primary ms-2">{{ upcoming_sessions.count }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed">
+                        <i class="fas fa-history me-2"></i> Completed
+                        <span class="badge bg-secondary ms-2">{{ completed_sessions.count }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled">
+                        <i class="fas fa-times-circle me-2"></i> Cancelled
+                        <span class="badge bg-danger ms-2">{{ cancelled_sessions.count }}</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Tab Content -->
+    <div class="tab-content" id="sessionTabsContent">
+        <!-- Upcoming Sessions -->
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+            {% if upcoming_sessions %}
+            <div class="row">
+                {% for registration in upcoming_sessions %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card session-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-1">{{ registration.session.name }}</h5>
+                                    <span class="badge 
+                                        {% if registration.session.session_type == 'Batting' %}bg-danger
+                                        {% elif registration.session.session_type == 'Bowling' %}bg-success
+                                        {% elif registration.session.session_type == 'Fielding' %}bg-info
+                                        {% else %}bg-primary{% endif %}">
+                                        {{ registration.session.session_type }}
+                                    </span>
+                                </div>
+                                <span class="badge bg-secondary">{{ registration.session.level }}</span>
+                            </div>
+                            
+                            <p class="card-text text-muted small mb-3">
+                                {{ registration.session.description|truncatechars:80 }}
+                            </p>
+                            
+                            <div class="session-details mb-4">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <p class="mb-1">
+                                            <i class="fas fa-calendar text-primary"></i>
+                                            <small>{{ registration.session.date|date:"M d, Y" }}</small>
+                                        </p>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <p class="mb-1">
+                                            <i class="fas fa-clock text-primary"></i>
+                                            <small>{{ registration.session.start_time|time:"g:i A" }}</small>
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <p class="mb-1">
+                                    <i class="fas fa-user-tie text-primary"></i>
+                                    <small>Coach {{ registration.session.coach.user.first_name }}</small>
+                                </p>
+                                
+                                <p class="mb-0">
+                                    <i class="fas fa-map-marker-alt text-primary"></i>
+                                    <small>{{ registration.session.location }}</small>
+                                </p>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="text-primary fw-bold">₹{{ registration.session.price }}</span>
+                                    <small class="text-muted">/session</small>
+                                </div>
+                                <div>
+                                    {% if registration.payment_status %}
+                                    <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Payment Pending</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'session_detail' registration.session.id %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i> View Details
+                                </a>
+                                {% if not registration.payment_status %}
+                                <a href="#" class="btn btn-success btn-sm">
+                                    <i class="fas fa-credit-card me-1"></i> Make Payment
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h4>No Upcoming Sessions</h4>
+                <p class="text-muted mb-4">You haven't registered for any upcoming sessions.</p>
+                <a href="{% url 'session_list' %}" class="btn btn-primary">
+                    <i class="fas fa-calendar-plus me-2"></i> Browse Sessions
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Completed Sessions -->
+        <div class="tab-pane fade" id="completed" role="tabpanel">
+            {% if completed_sessions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Session</th>
+                            <th>Date</th>
+                            <th>Coach</th>
+                            <th>Type</th>
+                            <th>Attendance</th>
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registration in completed_sessions %}
+                        <tr>
+                            <td>
+                                <strong>{{ registration.session.name }}</strong><br>
+                                <small class="text-muted">{{ registration.session.level }}</small>
+                            </td>
+                            <td>
+                                {{ registration.session.date|date:"M d, Y" }}<br>
+                                <small class="text-muted">{{ registration.session.start_time|time:"g:i A" }}</small>
+                            </td>
+                            <td>{{ registration.session.coach.user.first_name }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if registration.session.session_type == 'Batting' %}bg-danger
+                                    {% elif registration.session.session_type == 'Bowling' %}bg-success
+                                    {% elif registration.session.session_type == 'Fielding' %}bg-info
+                                    {% else %}bg-primary{% endif %}">
+                                    {{ registration.session.session_type }}
+                                </span>
+                            </td>
+                            <td>
+                                {% with attendance=registration.attendance_set.first %}
+                                {% if attendance %}
+                                <span class="badge 
+                                    {% if attendance.status == 'Present' %}bg-success
+                                    {% elif attendance.status == 'Absent' %}bg-danger
+                                    {% elif attendance.status == 'Late' %}bg-warning
+                                    {% else %}bg-info{% endif %}">
+                                    {{ attendance.status }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary">Not Recorded</span>
+                                {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                {% if registration.feedback_set.exists %}
+                                <span class="badge bg-success">Submitted</span>
+                                {% else %}
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-comment me-1"></i> Give Feedback
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                <h4>No Completed Sessions</h4>
+                <p class="text-muted">You haven't completed any sessions yet.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Cancelled Sessions -->
+        <div class="tab-pane fade" id="cancelled" role="tabpanel">
+            {% if cancelled_sessions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Session</th>
+                            <th>Date</th>
+                            <th>Coach</th>
+                            <th>Cancelled On</th>
+                            <th>Refund Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registration in cancelled_sessions %}
+                        <tr>
+                            <td>
+                                <strong>{{ registration.session.name }}</strong><br>
+                                <small class="text-muted">{{ registration.session.session_type }}</small>
+                            </td>
+                            <td>{{ registration.session.date|date:"M d, Y" }}</td>
+                            <td>{{ registration.session.coach.user.first_name }}</td>
+                            <td>{{ registration.cancelled_at|date:"M d, Y" }}</td>
+                            <td>
+                                {% if registration.refund_status == 'processed' %}
+                                <span class="badge bg-success">Refunded</span>
+                                {% elif registration.refund_status == 'pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% else %}
+                                <span class="badge bg-secondary">No Refund</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-redo me-1"></i> Rebook
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-ban fa-3x text-muted mb-3"></i>
+                <h4>No Cancelled Sessions</h4>
+                <p class="text-muted">You haven't cancelled any sessions.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Statistics -->
+    <div class="row mt-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-primary mb-2">{{ total_sessions }}</div>
+                    <div class="text-muted">Total Sessions</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-success mb-2">{{ upcoming_sessions.count }}</div>
+                    <div class="text-muted">Upcoming</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-info mb-2">{{ attendance_percentage }}%</div>
+                    <div class="text-muted">Attendance Rate</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-warning mb-2">₹{{ total_spent }}</div>
+                    <div class="text-muted">Total Spent</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .session-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .session-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .session-details p {
+        margin-bottom: 0.25rem;
+    }
+    
+    .nav-tabs .nav-link {
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: #6c757d;
+        padding: 0.75rem 1.5rem;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+        background-color: transparent;
+    }
+</style>
+{% endblock %}

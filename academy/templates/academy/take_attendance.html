@@ -1,0 +1,471 @@
+<!-- templates/academy/take_attendance.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}Take Attendance{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">Take Attendance</h2>
+            <p class="text-muted">{{ session.name }} - {{ session.date|date:"F d, Y" }}</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'manage_sessions' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to Sessions
+            </a>
+        </div>
+    </div>
+    
+    <!-- Session Info -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <p><strong>Time:</strong> {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Type:</strong> {{ session.session_type }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Location:</strong> {{ session.location }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <p><strong>Coach:</strong> {{ session.coach.user.get_full_name }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Registered:</strong> {{ registrations.count }} students</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Date:</strong> {{ session.date|date:"F d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Attendance Form -->
+    <form method="POST" id="attendanceForm">
+        {% csrf_token %}
+        
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clipboard-check text-primary me-2"></i> Mark Attendance
+                    </h4>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-success" id="markAllPresent">
+                            <i class="fas fa-check-circle me-1"></i> All Present
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="markAllAbsent">
+                            <i class="fas fa-times-circle me-1"></i> All Absent
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Check-in Time</th>
+                                <th>Check-out Time</th>
+                                <th>Remarks</th>
+                                <th>Previous Record</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for registration in registrations %}
+                            {% with attendance=attendance_records|get_item:registration.student.id %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <div>
+                                        <strong>{{ registration.student.user.get_full_name }}</strong><br>
+                                        <small class="text-muted">
+                                            {{ registration.student.batting_style }}
+                                            {% if registration.student.bowling_style %}
+                                            / {{ registration.student.bowling_style }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <select class="form-select attendance-status" 
+                                            name="status_{{ registration.student.id }}"
+                                            data-student-id="{{ registration.student.id }}"
+                                            required>
+                                        <option value="Present" {% if attendance and attendance.status == 'Present' %}selected{% endif %}>
+                                            Present
+                                        </option>
+                                        <option value="Absent" {% if attendance and attendance.status == 'Absent' %}selected{% endif %}>
+                                            Absent
+                                        </option>
+                                        <option value="Late" {% if attendance and attendance.status == 'Late' %}selected{% endif %}>
+                                            Late
+                                        </option>
+                                        <option value="Leave" {% if attendance and attendance.status == 'Leave' %}selected{% endif %}>
+                                            Leave
+                                        </option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="time" class="form-control form-control-sm check-in-time"
+                                           name="check_in_{{ registration.student.id }}"
+                                           value="{% if attendance and attendance.check_in_time %}{{ attendance.check_in_time|time:'H:i' }}{% endif %}"
+                                           {% if not attendance or attendance.status != 'Present' %}disabled{% endif %}>
+                                </td>
+                                <td>
+                                    <input type="time" class="form-control form-control-sm check-out-time"
+                                           name="check_out_{{ registration.student.id }}"
+                                           value="{% if attendance and attendance.check_out_time %}{{ attendance.check_out_time|time:'H:i' }}{% endif %}"
+                                           {% if not attendance or attendance.status != 'Present' %}disabled{% endif %}>
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm remarks"
+                                           name="remarks_{{ registration.student.id }}"
+                                           value="{{ attendance.remarks|default:'' }}"
+                                           placeholder="e.g., Excellent performance">
+                                </td>
+                                <td>
+                                    {% if registration.student.attendance_set.count > 0 %}
+                                    <small class="text-muted">
+                                        {{ registration.student.present_count }}/{{ registration.student.total_count }} sessions
+                                    </small>
+                                    {% else %}
+                                    <small class="text-muted">First session</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <i class="fas fa-users-slash fa-2x text-muted mb-3"></i>
+                                    <h5>No Students Registered</h5>
+                                    <p class="text-muted">No students have registered for this session.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            {% if registrations %}
+            <div class="card-footer bg-white">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label class="form-label">Session Notes</label>
+                            <textarea class="form-control" name="session_notes" rows="2"
+                                      placeholder="Overall session notes, weather conditions, equipment issues..."></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" id="saveDraft">
+                                <i class="fas fa-save me-2"></i> Save Draft
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitAttendance">
+                                <i class="fas fa-check-circle me-2"></i> Submit Attendance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+    
+    <!-- Attendance Summary -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-chart-pie text-primary me-2"></i> Attendance Summary
+                    </h5>
+                    <div id="attendanceSummaryChart">
+                        <canvas id="attendanceChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-history text-primary me-2"></i> Quick Actions
+                    </h5>
+                    <div class="list-group list-group-flush">
+                        <button class="list-group-item list-group-item-action" id="autoCheckIn">
+                            <i class="fas fa-clock me-2"></i> Auto-fill check-in times
+                        </button>
+                        <button class="list-group-item list-group-item-action" id="autoCheckOut">
+                            <i class="fas fa-clock me-2"></i> Auto-fill check-out times
+                        </button>
+                        <button class="list-group-item list-group-item-action" id="clearAttendance">
+                            <i class="fas fa-redo me-2"></i> Clear all attendance
+                        </button>
+                        <a href="{% url 'session_detail' session.id %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-eye me-2"></i> View session details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Auto Time Modal -->
+<div class="modal fade" id="autoTimeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Auto-fill Times</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Select Time for All Present Students</label>
+                    <input type="time" class="form-control" id="autoTimeInput" required>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This will update time for all students marked as "Present"
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="applyAutoTime">Apply Time</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-status {
+        min-width: 120px;
+    }
+    
+    .check-in-time, .check-out-time {
+        min-width: 100px;
+    }
+    
+    .remarks {
+        min-width: 150px;
+    }
+    
+    #attendanceTable td {
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        let autoTimeType = ''; // 'checkin' or 'checkout'
+        
+        // Enable/disable time inputs based on status
+        $('.attendance-status').change(function() {
+            const studentId = $(this).data('student-id');
+            const status = $(this).val();
+            const row = $(this).closest('tr');
+            
+            if (status === 'Present') {
+                row.find('.check-in-time, .check-out-time').prop('disabled', false);
+            } else {
+                row.find('.check-in-time, .check-out-time').prop('disabled', true).val('');
+            }
+        });
+        
+        // Mark all present
+        $('#markAllPresent').click(function() {
+            $('.attendance-status').val('Present').trigger('change');
+            updateAttendanceChart();
+        });
+        
+        // Mark all absent
+        $('#markAllAbsent').click(function() {
+            $('.attendance-status').val('Absent').trigger('change');
+            updateAttendanceChart();
+        });
+        
+        // Auto check-in
+        $('#autoCheckIn').click(function() {
+            autoTimeType = 'checkin';
+            $('#autoTimeInput').val('{{ session.start_time|time:"H:i" }}');
+            $('#autoTimeModal').modal('show');
+        });
+        
+        // Auto check-out
+        $('#autoCheckOut').click(function() {
+            autoTimeType = 'checkout';
+            $('#autoTimeInput').val('{{ session.end_time|time:"H:i" }}');
+            $('#autoTimeModal').modal('show');
+        });
+        
+        // Apply auto time
+        $('#applyAutoTime').click(function() {
+            const time = $('#autoTimeInput').val();
+            if (time) {
+                if (autoTimeType === 'checkin') {
+                    $('.attendance-status:checked').each(function() {
+                        if ($(this).val() === 'Present') {
+                            $(this).closest('tr').find('.check-in-time').val(time);
+                        }
+                    });
+                } else {
+                    $('.attendance-status:checked').each(function() {
+                        if ($(this).val() === 'Present') {
+                            $(this).closest('tr').find('.check-out-time').val(time);
+                        }
+                    });
+                }
+                $('#autoTimeModal').modal('hide');
+            }
+        });
+        
+        // Clear attendance
+        $('#clearAttendance').click(function() {
+            if (confirm('Clear all attendance records for this session?')) {
+                $('.attendance-status').val('Absent').trigger('change');
+                $('.check-in-time, .check-out-time').val('');
+                $('.remarks').val('');
+                updateAttendanceChart();
+            }
+        });
+        
+        // Save draft
+        $('#saveDraft').click(function() {
+            saveAttendance(true);
+        });
+        
+        // Submit attendance
+        $('#submitAttendance').click(function(e) {
+            e.preventDefault();
+            saveAttendance(false);
+        });
+        
+        function saveAttendance(isDraft) {
+            const formData = $('#attendanceForm').serializeArray();
+            
+            // Add draft flag
+            if (isDraft) {
+                formData.push({name: 'is_draft', value: 'true'});
+            }
+            
+            $.ajax({
+                url: window.location.href,
+                method: 'POST',
+                data: formData,
+                beforeSend: function() {
+                    if (isDraft) {
+                        $('#saveDraft').html('<i class="fas fa-spinner fa-spin me-2"></i> Saving...');
+                        $('#saveDraft').prop('disabled', true);
+                    } else {
+                        $('#submitAttendance').html('<i class="fas fa-spinner fa-spin me-2"></i> Submitting...');
+                        $('#submitAttendance').prop('disabled', true);
+                    }
+                },
+                success: function(response) {
+                    if (isDraft) {
+                        alert('Draft saved successfully!');
+                        $('#saveDraft').html('<i class="fas fa-save me-2"></i> Save Draft');
+                        $('#saveDraft').prop('disabled', false);
+                    } else {
+                        alert('Attendance submitted successfully!');
+                        window.location.href = '{% url "manage_sessions" %}';
+                    }
+                },
+                error: function() {
+                    alert('Failed to save attendance. Please try again.');
+                    $('#saveDraft, #submitAttendance').prop('disabled', false);
+                    $('#saveDraft').html('<i class="fas fa-save me-2"></i> Save Draft');
+                    $('#submitAttendance').html('<i class="fas fa-check-circle me-2"></i> Submit Attendance');
+                }
+            });
+        }
+        
+        // Update attendance chart
+        function updateAttendanceChart() {
+            let presentCount = 0;
+            let absentCount = 0;
+            let lateCount = 0;
+            let leaveCount = 0;
+            
+            $('.attendance-status').each(function() {
+                switch($(this).val()) {
+                    case 'Present': presentCount++; break;
+                    case 'Absent': absentCount++; break;
+                    case 'Late': lateCount++; break;
+                    case 'Leave': leaveCount++; break;
+                }
+            });
+            
+            const total = presentCount + absentCount + lateCount + leaveCount;
+            
+            // Update chart
+            if (typeof attendanceChart !== 'undefined') {
+                attendanceChart.data.datasets[0].data = [presentCount, absentCount, lateCount, leaveCount];
+                attendanceChart.update();
+            }
+        }
+        
+        // Initialize attendance chart
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+        const attendanceChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Present', 'Absent', 'Late', 'Leave'],
+                datasets: [{
+                    data: [0, 0, 0, 0],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(220, 53, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(23, 162, 184, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // Initialize with current attendance
+        updateAttendanceChart();
+        
+        // Update chart on status change
+        $('.attendance-status').change(updateAttendanceChart);
+        
+        // Validate check-out time is after check-in time
+        $('.check-out-time').change(function() {
+            const checkIn = $(this).closest('tr').find('.check-in-time').val();
+            const checkOut = $(this).val();
+            
+            if (checkIn && checkOut && checkOut <= checkIn) {
+                alert('Check-out time must be after check-in time');
+                $(this).val('');
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,520 @@
+<!-- templates/academy/contact.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{% static 'images/7.jpeg' %}'); background-size: cover;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold text-white mb-3">Contact Us</h1>
+                <p class="lead text-white mb-4">Get in touch with DJ Cricket Academy. We're here to help you with any questions about our programs, facilities, or enrollment process.</p>
+                <div class="d-flex justify-content-center">
+                    <a href="#contact-form" class="btn btn-light btn-lg mx-2">
+                        <i class="fas fa-envelope me-2"></i> Send Message
+                    </a>
+                    <a href="#contact-info" class="btn btn-outline-light btn-lg mx-2">
+                        <i class="fas fa-map-marker-alt me-2"></i> Visit Us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Info Cards -->
+<section id="contact-info" class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card contact-info-card border-0 shadow-sm text-center h-100">
+                    <div class="card-body p-4">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-map-marker-alt fa-2x text-primary"></i>
+                        </div>
+                        <h4 class="card-title mb-3">Visit Our Academy</h4>
+                        <p class="card-text text-muted mb-0">
+                            palam vihar, sector 23 <br>
+                            gurgaon Haryana <br>
+                            gurgaon - 122001<br>
+                            Haryana, India
+                        </p>
+                        <div class="mt-4">
+                            <a href="#" target="_blank" class="btn btn-outline-primary">
+                                <i class="fas fa-directions me-2"></i> Get Directions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card contact-info-card border-0 shadow-sm text-center h-100">
+                    <div class="card-body p-4">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-phone-alt fa-2x text-primary"></i>
+                        </div>
+                        <h4 class="card-title mb-3">Call Us</h4>
+                        <p class="card-text text-muted mb-0">
+                            <strong>Admissions:</strong> +91 8298848918<br>
+                            <strong>General Enquiry:</strong> +91 8298848918<br>
+                            <strong>Coaching:</strong> +91 8298848918
+                        </p>
+                        <p class="mt-3 mb-0 text-muted">
+                            <i class="fas fa-clock me-1"></i> Mon-Sat: 6:00 AM - 9:00 PM<br>
+                            Sunday: 7:00 AM - 12:00 PM
+                        </p>
+                        <div class="mt-4">
+                            <a href="tel:+919876543210" class="btn btn-outline-primary">
+                                <i class="fas fa-phone me-2"></i> Call Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card contact-info-card border-0 shadow-sm text-center h-100">
+                    <div class="card-body p-4">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-envelope fa-2x text-primary"></i>
+                        </div>
+                        <h4 class="card-title mb-3">Email Us</h4>
+                        <p class="card-text text-muted mb-0">
+                            <strong>Admissions:</strong><br>
+                            rk9570114699@gmail.com
+                        </p>
+                        <p class="mt-3 mb-0 text-muted">
+                            <strong>Coaching Enquiry:</strong><br>
+                            rk9570114699@gmail.com                        </p>
+                        <p class="mt-3 mb-0 text-muted">
+                            <strong>General:</strong><br>
+                            rk9570114699@gmail.com
+                        </p>
+                        <div class="mt-4">
+                            <a href="rk9570114699@gmail.com" class="btn btn-outline-primary">
+                                <i class="fas fa-envelope me-2"></i> Email Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Form -->
+<section id="contact-form" class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-5">
+                            <h2 class="display-6 fw-bold mb-3">Send Us a Message</h2>
+                            <p class="text-muted">Fill out the form below and we'll get back to you as soon as possible. You can also contact us on WhatsApp for instant responses.</p>
+                        </div>
+                        
+                        <form method="POST" id="contactForm">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form.email|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.phone|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form.subject|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.message|as_crispy_field }}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    {{ form.whatsapp_consent }}
+                                    <label class="form-check-label" for="{{ form.whatsapp_consent.id_for_label }}">
+                                        <i class="fab fa-whatsapp me-1 text-success"></i>
+                                        I agree to receive updates and responses via WhatsApp
+                                    </label>
+                                </div>
+                                <small class="text-muted">We'll contact you on the phone number provided</small>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i> Send Message
+                                </button>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <p class="text-muted mb-0">Or contact us directly on WhatsApp</p>
+                                <a href="https://wa.me/918298848918?text=Hello%20DJ%20Cricket%20Academy%2C%20I%20have%20a%20query" 
+                                   class="btn btn-success mt-2" target="_blank">
+                                    <i class="fab fa-whatsapp me-2"></i> Chat on WhatsApp
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section -->
+<!--
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <h2 class="display-6 fw-bold mb-4">Find Us Here</h2>
+                <p class="lead mb-4">Visit our state-of-the-art facility in the heart of Mumbai's sports district.</p>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <h5><i class="fas fa-subway text-primary me-2"></i> By Metro</h5>
+                        <p class="text-muted">Get off at Andheri West Metro Station (Line 1). We're just a 10-minute walk from Exit 3.</p>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <h5><i class="fas fa-bus text-primary me-2"></i> By Bus</h5>
+                        <p class="text-muted">Bus routes 332, 333, and 335 stop right outside the academy gate.</p>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <h5><i class="fas fa-car text-primary me-2"></i> By Car</h5>
+                        <p class="text-muted">Ample parking available for 200+ vehicles within the sports complex.</p>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <h5><i class="fas fa-taxi text-primary me-2"></i> By Auto/Taxi</h5>
+                        <p class="text-muted">Tell drivers "Cricket Nagar Sports Complex, Andheri West"</p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Security Notice:</strong> All visitors must register at the main gate security desk. Please carry a government-issued ID.
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="map-container rounded shadow-lg overflow-hidden">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3771.0737385986435!2d72.8272143153494!3d19.1412569870444!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7b7ddc8205d47%3A0xe85a1f9c6f8a0f6b!2sAndheri%20West%2C%20Mumbai%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1644480000000!5m2!1sen!2sin" 
+                            width="100%" 
+                            height="450" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy"
+                            title="Elite Cricket Academy Location">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+ WhatsApp Floating Button -->
+<!-- FAQ Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-6 fw-bold mb-3">Frequently Asked Questions</h2>
+            <p class="text-muted">Quick answers to common questions</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                What are the admission requirements?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Students aged 6-18 can apply. No prior cricket experience is required for beginners. An initial assessment will be conducted to place students in appropriate skill-level groups.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                What documents are required for registration?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                • Birth certificate or school ID for age verification<br>
+                                • Two passport-sized photographs<br>
+                                • Medical fitness certificate (form provided by academy)<br>
+                                • Parent/guardian ID proof<br>
+                                • Previous cricket experience certificates (if any)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                What is the fee structure?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Fees vary based on the program (beginner, intermediate, advanced) and session frequency. Monthly fees range from ₹3,000 to ₹8,000. We offer sibling discounts and scholarship programs for talented players from economically weaker sections.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                What equipment should students bring?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                For beginners: Sports shoes, comfortable clothing, water bottle, and sunscreen. Basic equipment (bats, balls, pads) is provided initially. As students progress, we recommend purchasing personal gear. Our pro-shop offers discounted equipment for academy students.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                How are students grouped for training?
+                            </button>
+                        </h2>
+                        <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Students are grouped by:<br>
+                                1. Age (Under-12, Under-14, Under-16, Under-19, Senior)<br>
+                                2. Skill level (Beginner, Intermediate, Advanced)<br>
+                                3. Specialization (Batting, Bowling, All-rounder)<br>
+                                Regular assessments ensure appropriate group placement.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                What safety measures are in place?
+                            </button>
+                        </h2>
+                        <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                • Certified coaches with first-aid training<br>
+                                • On-site physiotherapist during training hours<br>
+                                • CCTV surveillance across premises<br>
+                                • Security personnel at all entry/exit points<br>
+                                • Emergency medical kit and ambulance access<br>
+                                • Weather-appropriate training schedules
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Department Contacts -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-6 fw-bold mb-3">Department Contacts</h2>
+            <p class="text-muted">Get in touch with specific departments</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card department-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="department-icon mb-3">
+                            <i class="fas fa-user-graduate fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title mb-2">Admissions</h5>
+                        <p class="card-text text-muted small">New student enrollment and queries</p>
+                        <p class="mb-1"><i class="fas fa-envelope me-1"></i> rk9570114699@gmail.com</p>
+                        <p class="mb-0"><i class="fas fa-phone me-1"></i> +91 8298848918</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card department-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="department-icon mb-3">
+                            <i class="fas fa-chalkboard-teacher fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title mb-2">Coaching</h5>
+                        <p class="card-text text-muted small">Training programs and coach queries</p>
+                        <p class="mb-1"><i class="fas fa-envelope me-1"></i> dj@gmail.com.com</p>
+                        <p class="mb-0"><i class="fas fa-phone me-1"></i> +91 7011708540</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card department-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="department-icon mb-3">
+                            <i class="fas fa-calendar-alt fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title mb-2">Events & Tournaments</h5>
+                        <p class="card-text text-muted small">Match fixtures and competitions</p>
+                        <p class="mb-1"><i class="fas fa-envelope me-1"></i> events@gmail.com.com</p>
+                        <p class="mb-0"><i class="fas fa-phone me-1"></i> +91 8298848918</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card department-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="department-icon mb-3">
+                            <i class="fas fa-file-invoice-dollar fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title mb-2">Accounts & Fees</h5>
+                        <p class="card-text text-muted small">Fee payments and receipts</p>
+                        <p class="mb-1"><i class="fas fa-envelope me-1"></i> rk9570114699@gmail.com</p>
+                        <p class="mb-0"><i class="fas fa-phone me-1"></i> +91 8298848918</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        padding: 150px 0 100px;
+        position: relative;
+    }
+    
+    .contact-info-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .contact-info-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .contact-icon {
+        width: 70px;
+        height: 70px;
+        background: rgba(26, 95, 180, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .map-container {
+        height: 450px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .department-card {
+        transition: all 0.3s ease;
+    }
+    
+    .department-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    
+    .department-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(26, 95, 180, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .whatsapp-float {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        width: 60px;
+        height: 60px;
+        background: #25D366;
+        color: white;
+        border-radius: 50%;
+        text-align: center;
+        font-size: 30px;
+        box-shadow: 2px 2px 3px #999;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .whatsapp-float:hover {
+        background: #128C7E;
+        transform: scale(1.1);
+        color: white;
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background-color: rgba(26, 95, 180, 0.1);
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Form submission
+        $('#contactForm').on('submit', function(e) {
+            // Add loading state
+            $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i> Sending...');
+            $('button[type="submit"]').prop('disabled', true);
+        });
+        
+        // WhatsApp contact
+        $('.whatsapp-contact').click(function(e) {
+            e.preventDefault();
+            const name = $('#id_name').val();
+            const phone = $('#id_phone').val();
+            const message = $('#id_message').val();
+            
+            let whatsappMessage = 'Hello Elite Cricket Academy,\n\n';
+            if (name) whatsappMessage += `Name: ${name}\n`;
+            if (phone) whatsappMessage += `Phone: ${phone}\n`;
+            if (message) whatsappMessage += `Message: ${message}\n`;
+            
+            const encodedMessage = encodeURIComponent(whatsappMessage);
+            window.open(`https://wa.me/919876543210?text=${encodedMessage}`, '_blank');
+        });
+    });
+</script>
+{% endblock %}

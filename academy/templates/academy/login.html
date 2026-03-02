@@ -1,0 +1,249 @@
+<!-- templates/academy/login.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Login{% endblock %}
+
+{% block main_class %}bg-light{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <!-- Logo and Title -->
+                    <div class="text-center mb-5">
+                        <div class="login-logo mb-4">
+                            <i class="fas fa-cricket-ball fa-3x text-primary"></i>
+                        </div>
+                        <h2 class="fw-bold mb-2">Welcome Back</h2>
+                        <p class="text-muted">Sign in to your Elite Cricket Academy account</p>
+                    </div>
+                    
+                    <!-- Login Form -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Username/Email Field -->
+                        <div class="mb-4">
+                            <label for="username" class="form-label fw-bold">
+                                <i class="fas fa-user me-2"></i>Username or Email
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg {% if form.username.errors %}is-invalid{% endif %}" 
+                                   id="username" 
+                                   name="username" 
+                                   placeholder="Enter your username or email"
+                                   required>
+                            {% if form.username.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.username.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control form-control-lg {% if form.password.errors %}is-invalid{% endif %}" 
+                                       id="password" 
+                                       name="password" 
+                                       placeholder="Enter your password"
+                                       required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.password.errors.0 }}
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Forgot Password Link -->
+                            <div class="text-end mt-2">
+                                <a href="#" class="text-decoration-none text-primary small">
+                                    <i class="fas fa-key me-1"></i>Forgot Password?
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Remember Me -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">
+                                    Remember me on this device
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </button>
+                        </div>
+                        
+                        <!-- Error Messages -->
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                        {% endif %}
+                    </form>
+                    
+                    <!-- Divider -->
+                    <div class="divider d-flex align-items-center my-4">
+                        <p class="text-center mx-3 mb-0 text-muted">OR</p>
+                    </div>
+                    
+                    <!-- Registration Options -->
+                    <div class="text-center mb-4">
+                        <p class="mb-3">Don't have an account? Register as:</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-3">
+                            <a href="{% url 'register_student' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-graduate me-2"></i>Student
+                            </a>
+                            <a href="{% url 'register_parent' %}" class="btn btn-outline-success">
+                                <i class="fas fa-user-friends me-2"></i>Parent
+                            </a>
+                            <a href="{% url 'register_coach' %}" class="btn btn-outline-warning">
+                                <i class="fas fa-chalkboard-teacher me-2"></i>Coach
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Links -->
+                    <div class="text-center">
+                        <a href="{% url 'home' %}" class="text-decoration-none text-muted me-3">
+                            <i class="fas fa-home me-1"></i>Back to Home
+                        </a>
+                        <a href="{% url 'contact' %}" class="text-decoration-none text-muted">
+                            <i class="fas fa-question-circle me-1"></i>Need Help?
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Info -->
+            <div class="mt-4 text-center">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-shield-alt text-primary me-2"></i>
+                            <span class="small">Secure Login</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-mobile-alt text-primary me-2"></i>
+                            <span class="small">Mobile Friendly</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-headset text-primary me-2"></i>
+                            <span class="small">24/7 Support</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-logo {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--primary-color), #2c82c9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .login-logo i {
+        color: white;
+        font-size: 2.5rem;
+    }
+    
+    .card {
+        border-radius: 15px;
+    }
+    
+    .divider {
+        color: #6c757d;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .form-control-lg {
+        padding: 15px;
+        border-radius: 10px;
+    }
+    
+    .btn-lg {
+        padding: 12px 24px;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Toggle password visibility
+        $('#togglePassword').click(function() {
+            const passwordInput = $('#password');
+            const type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            
+            // Toggle eye icon
+            $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+        });
+        
+        // Form validation
+        $('form').submit(function() {
+            const submitBtn = $(this).find('button[type="submit"]');
+            submitBtn.html('<i class="fas fa-spinner fa-spin me-2"></i>Signing In...');
+            submitBtn.prop('disabled', true);
+        });
+        
+        // Remember username from localStorage
+        const savedUsername = localStorage.getItem('cricket_academy_username');
+        if (savedUsername) {
+            $('#username').val(savedUsername);
+            $('#remember').prop('checked', true);
+        }
+        
+        // Save username if remember is checked
+        $('#remember').change(function() {
+            if ($(this).is(':checked')) {
+                const username = $('#username').val();
+                if (username) {
+                    localStorage.setItem('cricket_academy_username', username);
+                }
+            } else {
+                localStorage.removeItem('cricket_academy_username');
+            }
+        });
+    });
+</script>
+{% endblock %}

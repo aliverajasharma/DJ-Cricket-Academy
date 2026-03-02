@@ -1,0 +1,416 @@
+<!-- templates/academy/student_achievements.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}My Achievements{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">My Achievements</h2>
+            <p class="text-muted">Celebrate your cricket accomplishments and milestones</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAchievementModal">
+                <i class="fas fa-plus me-2"></i> Add Achievement
+            </button>
+        </div>
+    </div>
+    
+    <!-- Achievement Stats -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-primary mb-2">{{ achievements.count }}</div>
+                    <div class="text-muted">Total Achievements</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-warning mb-2">{{ tournament_count }}</div>
+                    <div class="text-muted">Tournaments</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-success mb-2">{{ skill_count }}</div>
+                    <div class="text-muted">Skill Awards</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-info mb-2">{{ current_year_count }}</div>
+                    <div class="text-muted">This Year</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filter Buttons -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary active" data-filter="all">
+                    All Achievements
+                </button>
+                <button type="button" class="btn btn-outline-primary" data-filter="Tournament">
+                    Tournaments
+                </button>
+                <button type="button" class="btn btn-outline-primary" data-filter="Skill">
+                    Skill Awards
+                </button>
+                <button type="button" class="btn btn-outline-primary" data-filter="Academic">
+                    Academic
+                </button>
+                <button type="button" class="btn btn-outline-primary" data-filter="Other">
+                    Others
+                </button>
+            </div>
+        </div>
+        
+        <div class="col-auto">
+            <select class="form-select" id="sortAchievements">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="category">By Category</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Achievements Grid -->
+    {% if achievements %}
+    <div class="row" id="achievementsGrid">
+        {% for achievement in achievements %}
+        <div class="col-lg-4 col-md-6 mb-4 achievement-item" data-category="{{ achievement.category }}">
+            <div class="card achievement-card h-100">
+                {% if achievement.certificate_image %}
+                <img src="{{ achievement.certificate_image.url }}" 
+                     class="card-img-top" 
+                     alt="{{ achievement.title }}"
+                     style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="certificate-placeholder">
+                    <i class="fas fa-trophy fa-3x"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <span class="badge 
+                        {% if achievement.category == 'Tournament' %}bg-warning
+                        {% elif achievement.category == 'Skill' %}bg-success
+                        {% elif achievement.category == 'Academic' %}bg-info
+                        {% else %}bg-primary{% endif %} mb-2">
+                        {{ achievement.category }}
+                    </span>
+                    
+                    <h5 class="card-title">{{ achievement.title }}</h5>
+                    <p class="card-text text-muted">{{ achievement.description|truncatechars:100 }}</p>
+                    
+                    <div class="achievement-meta">
+                        <p class="mb-1">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ achievement.date_achieved|date:"F d, Y" }}
+                        </p>
+                        {% if achievement.awarded_by %}
+                        <p class="mb-0">
+                            <i class="fas fa-user-tie me-1"></i>
+                            Awarded by: {{ achievement.awarded_by }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-white border-0">
+                    <button class="btn btn-sm btn-outline-primary" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#achievementModal{{ achievement.id }}">
+                        <i class="fas fa-eye me-1"></i> View Details
+                    </button>
+                    
+                    {% if achievement.certificate_image %}
+                    <a href="{{ achievement.certificate_image.url }}" 
+                       class="btn btn-sm btn-outline-success" 
+                       download="{{ achievement.title|slugify }}">
+                        <i class="fas fa-download me-1"></i> Download
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Achievement Detail Modal -->
+            <div class="modal fade" id="achievementModal{{ achievement.id }}" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ achievement.title }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                {% if achievement.certificate_image %}
+                                <div class="col-md-6 mb-4">
+                                    <img src="{{ achievement.certificate_image.url }}" 
+                                         class="img-fluid rounded" 
+                                         alt="{{ achievement.title }}">
+                                </div>
+                                {% endif %}
+                                
+                                <div class="col-md-{% if achievement.certificate_image %}6{% else %}12{% endif %}">
+                                    <div class="mb-4">
+                                        <span class="badge 
+                                            {% if achievement.category == 'Tournament' %}bg-warning
+                                            {% elif achievement.category == 'Skill' %}bg-success
+                                            {% elif achievement.category == 'Academic' %}bg-info
+                                            {% else %}bg-primary{% endif %}">
+                                            {{ achievement.category }}
+                                        </span>
+                                    </div>
+                                    
+                                    <p class="lead">{{ achievement.description }}</p>
+                                    
+                                    <div class="achievement-details">
+                                        <p><strong>Date Achieved:</strong> {{ achievement.date_achieved|date:"F d, Y" }}</p>
+                                        
+                                        {% if achievement.awarded_by %}
+                                        <p><strong>Awarded By:</strong> {{ achievement.awarded_by }}</p>
+                                        {% endif %}
+                                        
+                                        {% if achievement.event_name %}
+                                        <p><strong>Event:</strong> {{ achievement.event_name }}</p>
+                                        {% endif %}
+                                        
+                                        {% if achievement.position %}
+                                        <p><strong>Position/Rank:</strong> {{ achievement.position }}</p>
+                                        {% endif %}
+                                        
+                                        {% if achievement.prize %}
+                                        <p><strong>Prize/Award:</strong> {{ achievement.prize }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            {% if achievement.certificate_image %}
+                            <a href="{{ achievement.certificate_image.url }}" 
+                               class="btn btn-primary" 
+                               download="{{ achievement.title|slugify }}">
+                                <i class="fas fa-download me-2"></i> Download Certificate
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="empty-state">
+            <i class="fas fa-trophy fa-4x text-muted mb-4"></i>
+            <h4>No Achievements Yet</h4>
+            <p class="text-muted mb-4">Your achievements will appear here. Keep training hard!</p>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAchievementModal">
+                <i class="fas fa-plus me-2"></i> Add Your First Achievement
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Achievement Modal -->
+<div class="modal fade" id="addAchievementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Achievement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'add_achievement' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Achievement Title*</label>
+                            <input type="text" class="form-control" name="title" required 
+                                   placeholder="e.g., Best Batsman Award">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category*</label>
+                            <select class="form-select" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Tournament">Tournament</option>
+                                <option value="Skill">Skill Award</option>
+                                <option value="Academic">Academic</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date Achieved*</label>
+                            <input type="date" class="form-control" name="date_achieved" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Event Name</label>
+                            <input type="text" class="form-control" name="event_name" 
+                                   placeholder="e.g., Inter-School Cricket Tournament">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Description*</label>
+                        <textarea class="form-control" name="description" rows="3" required
+                                  placeholder="Describe your achievement..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Position/Rank</label>
+                            <input type="text" class="form-control" name="position" 
+                                   placeholder="e.g., 1st Place, Runner-up">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Awarded By</label>
+                            <input type="text" class="form-control" name="awarded_by" 
+                                   placeholder="e.g., School Principal, Tournament Organizer">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Prize/Award</label>
+                            <input type="text" class="form-control" name="prize" 
+                                   placeholder="e.g., Trophy, Certificate, Cash Prize">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Certificate/Image</label>
+                            <input type="file" class="form-control" name="certificate_image" 
+                                   accept="image/*">
+                            <small class="text-muted">Upload certificate or photo (optional)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Achievement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .achievement-card {
+        transition: transform 0.3s ease;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .achievement-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .certificate-placeholder {
+        height: 200px;
+        background: linear-gradient(135deg, var(--primary-color), #2c82c9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .achievement-meta {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .empty-state {
+        padding: 3rem 1rem;
+    }
+    
+    .btn-group .btn.active {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Filter achievements
+        $('[data-filter]').click(function() {
+            const filter = $(this).data('filter');
+            
+            $('[data-filter]').removeClass('active');
+            $(this).addClass('active');
+            
+            if (filter === 'all') {
+                $('.achievement-item').show();
+            } else {
+                $('.achievement-item').hide();
+                $(`.achievement-item[data-category="${filter}"]`).show();
+            }
+        });
+        
+        // Sort achievements
+        $('#sortAchievements').change(function() {
+            const sortBy = $(this).val();
+            const container = $('#achievementsGrid');
+            const items = container.find('.achievement-item');
+            
+            if (sortBy === 'newest') {
+                items.sort(function(a, b) {
+                    return $(b).find('.card-title').text().localeCompare($(a).find('.card-title').text());
+                });
+            } else if (sortBy === 'oldest') {
+                items.sort(function(a, b) {
+                    return $(a).find('.card-title').text().localeCompare($(b).find('.card-title').text());
+                });
+            } else if (sortBy === 'category') {
+                items.sort(function(a, b) {
+                    return $(a).data('category').localeCompare($(b).data('category'));
+                });
+            }
+            
+            container.html(items);
+        });
+        
+        // Add achievement form validation
+        $('#addAchievementModal form').submit(function() {
+            const title = $('input[name="title"]').val();
+            const date = $('input[name="date_achieved"]').val();
+            
+            if (!title || !date) {
+                alert('Please fill all required fields');
+                return false;
+            }
+            
+            $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i> Saving...');
+            $('button[type="submit"]').prop('disabled', true);
+        });
+    });
+</script>
+{% endblock %}

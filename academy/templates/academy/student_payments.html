@@ -1,0 +1,603 @@
+<!-- templates/academy/student_payments.html -->
+{% extends 'academy/base.html' %}
+{% load static %}
+
+{% block title %}My Payments{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">My Payments</h2>
+            <p class="text-muted">View and manage your payment history</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#makePaymentModal">
+                <i class="fas fa-credit-card me-2"></i> Make Payment
+            </button>
+        </div>
+    </div>
+    
+    <!-- Payment Stats -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-primary mb-2">₹{{ total_paid|default:0 }}</div>
+                    <div class="text-muted">Total Paid</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-warning mb-2">₹{{ pending_amount|default:0 }}</div>
+                    <div class="text-muted">Pending Payments</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-success mb-2">{{ completed_payments|default:0 }}</div>
+                    <div class="text-muted">Completed</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-danger mb-2">{{ pending_payments|default:0 }}</div>
+                    <div class="text-muted">Pending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment Summary Chart -->
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chart-pie text-primary me-2"></i> Payment Summary
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="paymentChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clock text-primary me-2"></i> Upcoming Due Dates
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if due_payments %}
+                    <div class="list-group list-group-flush">
+                        {% for payment in due_payments|slice:":5" %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ payment.description|truncatechars:30 }}</h6>
+                                    <small class="text-muted">Due: {{ payment.due_date|date:"M d" }}</small>
+                                </div>
+                                <span class="fw-bold text-warning">₹{{ payment.amount }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h6>No Upcoming Due Dates</h6>
+                        <p class="text-muted small">All payments are up to date</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment History -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="fas fa-history text-primary me-2"></i> Payment History
+            </h4>
+            
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Failed">Failed</option>
+                </select>
+                
+                <select class="form-select form-select-sm" id="methodFilter">
+                    <option value="">All Methods</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            {% if payments %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Session</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Receipt</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr data-status="{{ payment.payment_status }}" 
+                            data-method="{{ payment.payment_method }}">
+                            <td>PAY{{ payment.id|stringformat:"06d" }}</td>
+                            <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                            <td>
+                                <strong>{{ payment.description|truncatechars:30 }}</strong><br>
+                                {% if payment.session_registration %}
+                                <small class="text-muted">{{ payment.session_registration.session.name }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if payment.session_registration %}
+                                {{ payment.session_registration.session.session_type }}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold">₹{{ payment.amount }}</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ payment.payment_method }}</span>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if payment.payment_status == 'Completed' %}bg-success
+                                    {% elif payment.payment_status == 'Pending' %}bg-warning
+                                    {% elif payment.payment_status == 'Failed' %}bg-danger
+                                    {% else %}bg-info{% endif %}">
+                                    {{ payment.payment_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if payment.receipt %}
+                                <a href="{{ payment.receipt.url }}" 
+                                   class="btn btn-sm btn-outline-success"
+                                   target="_blank">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#paymentDetailModal{{ payment.id }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                
+                                {% if payment.payment_status == 'Pending' %}
+                                <button class="btn btn-sm btn-outline-success make-payment-btn"
+                                        data-payment-id="{{ payment.id }}"
+                                        data-amount="{{ payment.amount }}">
+                                    <i class="fas fa-credit-card"></i>
+                                </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        
+                        <!-- Payment Detail Modal -->
+                        <div class="modal fade" id="paymentDetailModal{{ payment.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Payment Details - PAY{{ payment.id|stringformat:"06d" }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row mb-4">
+                                            <div class="col-md-6">
+                                                <p><strong>Payment ID:</strong> PAY{{ payment.id|stringformat:"06d" }}</p>
+                                                <p><strong>Date:</strong> {{ payment.payment_date|date:"F d, Y" }}</p>
+                                                <p><strong>Amount:</strong> ₹{{ payment.amount }}</p>
+                                                <p><strong>Status:</strong> 
+                                                    <span class="badge 
+                                                        {% if payment.payment_status == 'Completed' %}bg-success
+                                                        {% elif payment.payment_status == 'Pending' %}bg-warning
+                                                        {% elif payment.payment_status == 'Failed' %}bg-danger
+                                                        {% else %}bg-info{% endif %}">
+                                                        {{ payment.payment_status }}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                            
+                                            <div class="col-md-6">
+                                                <p><strong>Payment Method:</strong> {{ payment.payment_method }}</p>
+                                                <p><strong>Transaction ID:</strong> {{ payment.transaction_id|default:"-" }}</p>
+                                                <p><strong>Due Date:</strong> {{ payment.due_date|date:"F d, Y" }}</p>
+                                                {% if payment.session_registration %}
+                                                <p><strong>Session:</strong> {{ payment.session_registration.session.name }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <strong>Description:</strong>
+                                                <p>{{ payment.description }}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        {% if payment.payment_status == 'Pending' %}
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            This payment is pending. Please make the payment before the due date.
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <strong>Payment Summary:</strong>
+                                                <div class="card bg-light">
+                                                    <div class="card-body">
+                                                        <div class="d-flex justify-content-between mb-2">
+                                                            <span>Session Fee:</span>
+                                                            <span>₹{{ payment.session_registration.session.price|default:0 }}</span>
+                                                        </div>
+                                                        <div class="d-flex justify-content-between mb-2">
+                                                            <span>Equipment Fee:</span>
+                                                            <span>₹500</span>
+                                                        </div>
+                                                        <div class="d-flex justify-content-between mb-2">
+                                                            <span>Tax (18%):</span>
+                                                           <span>₹{% widthratio payment.amount 1 0.18 %}</span>
+                                                        </div>
+                                                        <hr>
+                                                        <div class="d-flex justify-content-between fw-bold">
+                                                            <span>Total Amount:</span>
+                                                            <span>₹{{ payment.amount }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        
+                                        {% if payment.receipt %}
+                                        <a href="{{ payment.receipt.url }}" 
+                                           class="btn btn-success"
+                                           download="Receipt_PAY{{ payment.id|stringformat:"06d" }}">
+                                            <i class="fas fa-download me-2"></i> Download Receipt
+                                        </a>
+                                        {% endif %}
+                                        
+                                        {% if payment.payment_status == 'Pending' %}
+                                        <button type="button" class="btn btn-primary make-payment-btn"
+                                                data-payment-id="{{ payment.id }}"
+                                                data-amount="{{ payment.amount }}">
+                                            <i class="fas fa-credit-card me-2"></i> Make Payment
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-credit-card fa-3x text-muted mb-3"></i>
+                <h4>No Payment Records</h4>
+                <p class="text-muted">Your payment history will appear here.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#makePaymentModal">
+                    <i class="fas fa-credit-card me-2"></i> Make Your First Payment
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Make Payment Modal -->
+<div class="modal fade" id="makePaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Make Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="paymentForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Payment</label>
+                        <select class="form-select" id="paymentSelect" required>
+                            <option value="">Select payment to make</option>
+                            {% for payment in pending_payments_list %}
+                            <option value="{{ payment.id }}" data-amount="{{ payment.amount }}">
+                                {{ payment.description }} - ₹{{ payment.amount }} (Due: {{ payment.due_date|date:"M d" }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Amount to Pay</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" class="form-control" id="paymentAmount" 
+                                   min="1" step="0.01" required readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-select" id="paymentMethod" required>
+                            <option value="">Select method</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Card">Debit/Credit Card</option>
+                            <option value="Net Banking">Net Banking</option>
+                            <option value="Wallet">Wallet</option>
+                        </select>
+                    </div>
+                    
+                    <div id="upiSection" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label">UPI ID</label>
+                            <input type="text" class="form-control" id="upiId" 
+                                   placeholder="yourname@upi">
+                        </div>
+                    </div>
+                    
+                    <div id="cardSection" class="d-none">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="cardNumber" 
+                                       placeholder="1234 5678 9012 3456">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Expiry Date</label>
+                                <input type="text" class="form-control" id="cardExpiry" 
+                                       placeholder="MM/YY">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">CVV</label>
+                                <input type="password" class="form-control" id="cardCvv" 
+                                       placeholder="123">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Your payment is secure and encrypted.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitPayment">
+                        <i class="fas fa-lock me-2"></i> Pay Now
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        border-radius: 10px;
+    }
+    
+    .badge {
+        font-size: 0.8em;
+        padding: 0.4em 0.8em;
+    }
+    
+    .make-payment-btn {
+        transition: all 0.3s ease;
+    }
+    
+    .make-payment-btn:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Payment Chart
+        const ctx = document.getElementById('paymentChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending', 'Failed'],
+                datasets: [{
+                    data: [{{ completed_amount }}, {{ pending_amount }}, {{ failed_amount }}],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // Filter functionality
+        $('#statusFilter, #methodFilter').change(function() {
+            const statusFilter = $('#statusFilter').val();
+            const methodFilter = $('#methodFilter').val();
+            
+            $('#paymentsTable tbody tr').each(function() {
+                const rowStatus = $(this).data('status');
+                const rowMethod = $(this).data('method');
+                
+                let showRow = true;
+                
+                if (statusFilter && rowStatus != statusFilter) {
+                    showRow = false;
+                }
+                
+                if (methodFilter && rowMethod != methodFilter) {
+                    showRow = false;
+                }
+                
+                if (showRow) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+        
+        // Make Payment Modal
+        $('#paymentSelect').change(function() {
+            const selectedOption = $(this).find(':selected');
+            const amount = selectedOption.data('amount');
+            $('#paymentAmount').val(amount || '');
+        });
+        
+        $('#paymentMethod').change(function() {
+            const method = $(this).val();
+            $('#upiSection, #cardSection').addClass('d-none');
+            
+            if (method === 'UPI') {
+                $('#upiSection').removeClass('d-none');
+            } else if (method === 'Card') {
+                $('#cardSection').removeClass('d-none');
+            }
+        });
+        
+        // Payment Form Submission
+        $('#paymentForm').submit(function(e) {
+            e.preventDefault();
+            
+            const paymentId = $('#paymentSelect').val();
+            const amount = $('#paymentAmount').val();
+            const method = $('#paymentMethod').val();
+            
+            if (!paymentId || !amount || !method) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            // Simulate payment processing
+            $('#submitPayment').html('<i class="fas fa-spinner fa-spin me-2"></i> Processing...');
+            $('#submitPayment').prop('disabled', true);
+            
+            // In production, integrate with payment gateway
+            setTimeout(function() {
+                alert('Payment processed successfully!');
+                $('#makePaymentModal').modal('hide');
+                location.reload();
+            }, 2000);
+        });
+        
+        // Make payment from table buttons
+        $('.make-payment-btn').click(function() {
+            const paymentId = $(this).data('payment-id');
+            const amount = $(this).data('amount');
+            
+            $('#paymentSelect').val(paymentId);
+            $('#paymentAmount').val(amount);
+            $('#makePaymentModal').modal('show');
+        });
+        
+        // Export payment history
+        $('#exportPayments').click(function() {
+            const table = $('#paymentsTable');
+            const rows = table.find('tr');
+            let csv = [];
+            
+            rows.each(function() {
+                const row = [];
+                $(this).find('th, td').each(function() {
+                    let text = $(this).text().trim();
+                    text = text.replace(/\n/g, ' ');
+                    text = text.replace(/\s+/g, ' ');
+                    row.push('"' + text + '"');
+                });
+                csv.push(row.join(','));
+            });
+            
+            const csvContent = "data:text/csv;charset=utf-8," + csv.join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "payment_history.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    });
+</script>
+{% endblock %}
